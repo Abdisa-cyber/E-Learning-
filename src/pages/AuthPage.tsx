@@ -1,0 +1,733 @@
+import React, { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
+import { useApp } from '../context/AppContext';
+import { api } from '../api';
+import { Logo } from '../components/Logo';
+import { MinistryLogo } from '../components/MinistryLogo';
+import {
+  GraduationCap,
+  Lock,
+  Mail,
+  User,
+  Building2,
+  ShieldCheck,
+  CheckCircle,
+  LogIn,
+  UserPlus,
+  ArrowLeft,
+  KeyRound,
+  Eye,
+  EyeOff,
+  Sparkles,
+  BookOpen,
+} from 'lucide-react';
+import { UserRole } from '../types';
+import { Button, Input, Select } from '../components/ui';
+
+interface AuthPageProps {
+  initialMode?: 'signin' | 'signup';
+}
+
+const isStrongPassword = (value: string) =>
+  value.length >= 8 &&
+  value.length <= 128 &&
+  /[a-z]/.test(value) &&
+  /[A-Z]/.test(value) &&
+  /[0-9]/.test(value) &&
+  /[^A-Za-z0-9]/.test(value);
+
+export const AuthPage: React.FC<AuthPageProps> = ({ initialMode = 'signin' }) => {
+  const { loginUser, registerUser, setCurrentPage, t, isRTL } = useApp();
+  const [mode, setMode] = useState<'signin' | 'signup' | 'forgot' | 'reset'>(initialMode);
+
+  // Dynamic Sign In State
+  const [signInEmail, setSignInEmail] = useState('');
+  const [signInPassword, setSignInPassword] = useState('');
+  const [showSignInPassword, setShowSignInPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(true);
+
+  // Dynamic Sign Up State
+  const [fullName, setFullName] = useState('');
+  const [signUpEmail, setSignUpEmail] = useState('');
+  const [signUpPassword, setSignUpPassword] = useState('');
+  const [showSignUpPassword, setShowSignUpPassword] = useState(false);
+  const [selectedRole, setSelectedRole] = useState<UserRole>('STUDENT');
+  const [institutionName, setInstitutionName] = useState('');
+
+  // Password Recovery State
+  const [forgotEmail, setForgotEmail] = useState('');
+  const [resetToken, setResetToken] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [successMsg, setSuccessMsg] = useState('');
+
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    setMode(initialMode);
+    setErrorMsg('');
+    setSuccessMsg('');
+    setFieldErrors({});
+  }, [initialMode]);
+
+  const handleForgotPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(forgotEmail.trim())) {
+      setErrorMsg('Please enter a valid email address');
+      return;
+    }
+    setErrorMsg('');
+    setSuccessMsg('');
+    setIsLoading(true);
+    try {
+      const res = await api.forgotPassword(forgotEmail.trim().toLowerCase());
+      setSuccessMsg(res.message || 'If an account exists, recovery instructions have been dispatched.');
+    } catch (err: any) {
+      setErrorMsg(err.message || 'Failed to dispatch password reset request.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleResetPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!resetToken.trim()) {
+      setErrorMsg('Please enter the security token from your email.');
+      return;
+    }
+    if (!isStrongPassword(newPassword)) {
+      setErrorMsg('Use at least 8 characters with uppercase and lowercase letters, a number, and a special character.');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setErrorMsg('Passwords do not match.');
+      return;
+    }
+    setErrorMsg('');
+    setSuccessMsg('');
+    setIsLoading(true);
+    try {
+      const res = await api.resetPassword(resetToken.trim(), newPassword);
+      setSuccessMsg(res.message || 'Password successfully updated! You may now sign in.');
+      setSignInEmail(forgotEmail);
+      setTimeout(() => {
+        setMode('signin');
+      }, 2000);
+    } catch (err: any) {
+      setErrorMsg(err.message || 'Failed to reset password. The code may be expired or invalid.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSignIn = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg('');
+    setFieldErrors({});
+    setIsLoading(true);
+    try {
+      await loginUser(signInEmail, signInPassword);
+    } catch (err: any) {
+      if (err.details && Array.isArray(err.details)) {
+        const map: Record<string, string> = {};
+        err.details.forEach((d: any) => {
+          if (d.field) map[d.field] = d.message;
+        });
+        setFieldErrors(map);
+      }
+      setErrorMsg(err.message || 'Authentication failed. Please verify your credentials.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSignUp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const nameTrimmed = fullName.trim();
+    if (nameTrimmed.length < 2) {
+      setFieldErrors({ fullName: 'Full name must be at least 2 characters in length.' });
+      setErrorMsg('Please correct the highlighted fields.');
+      return;
+    }
+    if (!/^[\p{L}\s'-]+$/u.test(nameTrimmed)) {
+      setFieldErrors({ fullName: 'Full name must contain only letters and cannot include numbers or symbols.' });
+      setErrorMsg('Please correct the highlighted fields.');
+      return;
+    }
+    const emailTrimmed = signUpEmail.trim();
+    if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(emailTrimmed)) {
+      setFieldErrors({ email: 'A valid email address is required (e.g. name@domain.edu).' });
+      setErrorMsg('Please correct the highlighted fields.');
+      return;
+    }
+    if (!isStrongPassword(signUpPassword)) {
+      setFieldErrors({ password: 'Use at least 8 characters with uppercase and lowercase letters, a number, and a special character.' });
+      setErrorMsg('Please correct the highlighted fields.');
+      return;
+    }
+    setErrorMsg('');
+    setFieldErrors({});
+    setIsLoading(true);
+    try {
+      await registerUser(fullName.trim(), signUpEmail.trim().toLowerCase(), signUpPassword, selectedRole, institutionName);
+    } catch (err: any) {
+      if (err.details && Array.isArray(err.details)) {
+        const map: Record<string, string> = {};
+        err.details.forEach((d: any) => {
+          if (d.field) map[d.field] = d.message;
+        });
+        setFieldErrors(map);
+      }
+      setErrorMsg(err.message || 'Registration failed.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col lg:flex-row bg-white">
+      {/* Left National Branded Storytelling Panel (below form on mobile so Sign In/Register is immediately visible) */}
+      <aside
+        className="order-2 lg:order-1 relative overflow-hidden w-full lg:w-[480px] xl:w-[530px] bg-mesh-dark text-white p-8 sm:p-12 lg:p-14 flex flex-col justify-between border-t lg:border-t-0 lg:border-r border-slate-800/80 flex-shrink-0"
+        aria-label="Platform credentials and institutional identity"
+      >
+        <div aria-hidden="true" className="absolute inset-0 bg-grid-pattern-dark opacity-45 pointer-events-none" />
+
+        {/* Top: Ministry & Brand Navigation */}
+        <div className="relative z-10">
+          <button
+            type="button"
+            onClick={() => setCurrentPage('landing')}
+            className="group inline-flex items-center gap-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-xl p-1.5 -m-1.5 transition-transform hover:-translate-y-0.5 cursor-pointer"
+            aria-label="Return to EduSphere homepage"
+          >
+            <div className="w-11 h-11 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center transition-colors group-hover:bg-white/15 shadow-sm">
+              <Logo size={26} />
+            </div>
+            <div>
+              <div className="text-xl font-extrabold text-white tracking-tight">EduSphere</div>
+              <div className="text-xs text-slate-400 font-semibold flex items-center gap-1.5 mt-0.5">
+                <MinistryLogo size={13} />
+                <span>{t.nationalPortal}</span>
+              </div>
+            </div>
+          </button>
+        </div>
+
+        {/* Center: Mission & High-Trust Features */}
+        <div className="relative z-10 my-10 lg:my-12 max-w-md">
+          <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/15 px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-200 mb-5 tracking-wide">
+            <ShieldCheck size={14} className="text-blue-400 flex-shrink-0" />
+            <span>Accredited Academic Infrastructure</span>
+          </div>
+
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-white leading-tight tracking-tight mb-4">
+            {t.heroTitle}{' '}
+            <span className="font-serif italic font-bold text-blue-400">{t.heroHighlight}</span>
+          </h1>
+
+          <p className="text-sm sm:text-base text-slate-300 leading-relaxed mb-8">
+            {t.heroSubtitle}
+          </p>
+
+          <div className="flex flex-col gap-3.5 text-sm text-slate-300 bg-white/[0.04] border border-white/10 rounded-2xl p-5 backdrop-blur-sm">
+            <div className="flex items-center gap-3">
+              <div className="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center flex-shrink-0">
+                <CheckCircle size={14} />
+              </div>
+              <span className="font-semibold text-slate-100">Unified National Accreditation Standards</span>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <div className="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center flex-shrink-0">
+                <CheckCircle size={14} />
+              </div>
+              <span className="font-semibold text-slate-100">Low-Latency WebRTC Live Classrooms</span>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <div className="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center flex-shrink-0">
+                <CheckCircle size={14} />
+              </div>
+              <span className="font-semibold text-slate-100">Cryptographically Verified SHA-256 Certificates</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom: Guarantee */}
+        <div className="relative z-10 pt-6 border-t border-white/10 flex items-center gap-2.5 text-xs text-slate-400">
+          <ShieldCheck size={16} className="text-blue-400 flex-shrink-0" />
+          <span className="line-clamp-2">{t.footerAccreditation}</span>
+        </div>
+      </aside>
+
+      {/* Right Form Panel */}
+      <main
+        aria-label="Authentication form"
+        className="order-1 lg:order-2 relative flex-1 flex flex-col justify-center items-center p-5 sm:p-10 lg:p-12 bg-[#FAF9F6] lg:min-h-screen"
+        tabIndex={-1}
+      >
+        <div aria-hidden="true" className="absolute inset-0 bg-grid-pattern opacity-35 pointer-events-none" />
+        <div
+          className="relative z-10 w-full max-w-[490px] bg-white border border-stone-200/95 ring-1 ring-slate-900/[0.04] rounded-2xl shadow-[0_24px_56px_-16px_rgba(15,23,42,0.12)] p-6 sm:p-9"
+        >
+          {/* Header Tagline */}
+          <div className="mb-5">
+            <div className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-wider font-extrabold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100">
+              <Lock size={11} />
+              <span>Secure Access</span>
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight mt-2">
+              {mode === 'signin'
+                ? 'Welcome back'
+                : mode === 'signup'
+                ? 'Create account'
+                : mode === 'forgot'
+                ? 'Reset Password'
+                : 'Set New Password'}
+            </h2>
+          </div>
+
+          {/* Toggle Mode Tabs (Sign In vs Register vs Back) */}
+          {mode === 'forgot' || mode === 'reset' ? (
+            <Button
+              type="button"
+              variant="secondary"
+              size="md"
+              leftIcon={<ArrowLeft size={16} />}
+              onClick={() => {
+                setMode('signin');
+                setErrorMsg('');
+                setSuccessMsg('');
+              }}
+              className="w-full mb-6"
+            >
+              Back to Sign In
+            </Button>
+          ) : (
+            <div
+              role="tablist"
+              aria-label="Authentication mode"
+              className="grid grid-cols-2 p-1 bg-slate-100/90 rounded-xl border border-slate-200/80 mb-6 select-none"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'signin'}
+                onClick={() => {
+                  setMode('signin');
+                  setErrorMsg('');
+                  setSuccessMsg('');
+                }}
+                className={`relative flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-sm font-bold transition-colors duration-150 outline-none cursor-pointer ${
+                  mode === 'signin'
+                    ? 'bg-white text-slate-950 shadow-xs border border-slate-200/70'
+                    : 'text-slate-600 hover:text-slate-900 border border-transparent'
+                }`}
+              >
+                <LogIn size={16} className={`relative z-10 ${mode === 'signin' ? 'text-blue-600' : 'text-slate-500'}`} />
+                <span className="relative z-10">{t.signIn}</span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'signup'}
+                onClick={() => {
+                  setMode('signup');
+                  setErrorMsg('');
+                  setSuccessMsg('');
+                }}
+                className={`relative flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-sm font-bold transition-colors duration-150 outline-none cursor-pointer ${
+                  mode === 'signup'
+                    ? 'bg-white text-slate-950 shadow-xs border border-slate-200/70'
+                    : 'text-slate-600 hover:text-slate-900 border border-transparent'
+                }`}
+              >
+                <UserPlus size={16} className={`relative z-10 ${mode === 'signup' ? 'text-blue-600' : 'text-slate-500'}`} />
+                <span className="relative z-10">{t.signUp}</span>
+              </button>
+            </div>
+          )}
+
+          {/* Title Subtitle */}
+          <div className="mb-6">
+            <h3 className="text-lg font-bold text-slate-900 tracking-tight">
+              {mode === 'signin'
+                ? t.signInTitle
+                : mode === 'signup'
+                ? t.signUpTitle
+                : mode === 'forgot'
+                ? 'Recover Password'
+                : 'Set New Password'}
+            </h3>
+            <p className="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">
+              {mode === 'signin'
+                ? t.signInSubtitle
+                : mode === 'signup'
+                ? t.signUpSubtitle
+                : mode === 'forgot'
+                ? 'Enter your registered email address and we will dispatch secure recovery instructions.'
+                : 'Enter your recovery code and choose a new secure password.'}
+            </p>
+          </div>
+
+          {/* Success Alert */}
+          {successMsg && (
+            <div
+              role="status"
+              className="mb-5 p-3.5 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-lg text-xs sm:text-sm font-medium flex items-center gap-2.5"
+            >
+              <CheckCircle size={18} className="text-emerald-600 flex-shrink-0" />
+              <span>{successMsg}</span>
+            </div>
+          )}
+
+          {/* Error Alert */}
+          {errorMsg && (
+            <div
+              role="alert"
+              className="mb-5 p-3.5 bg-red-50 text-red-800 border border-red-200 rounded-lg text-xs sm:text-sm font-medium flex items-center gap-2.5"
+            >
+              <span>{errorMsg}</span>
+            </div>
+          )}
+
+          {/* FORGOT PASSWORD FORM */}
+          {mode === 'forgot' ? (
+            <form onSubmit={handleForgotPassword} className="flex flex-col gap-4">
+              <Input
+                label={`${t.emailLabel} *`}
+                type="email"
+                value={forgotEmail}
+                onChange={(e) => setForgotEmail(e.target.value)}
+                placeholder="name@example.com"
+                leftIcon={<Mail size={16} />}
+                inputSize="md"
+                required
+              />
+
+              <Button
+                type="submit"
+                variant="primary"
+                size="lg"
+                isLoading={isLoading}
+                className="w-full mt-2"
+              >
+                {isLoading ? 'Dispatching...' : 'Send Recovery Instructions'}
+              </Button>
+
+              <div className="flex justify-between items-center text-xs mt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('reset');
+                    setErrorMsg('');
+                    setSuccessMsg('');
+                  }}
+                  className="text-blue-600 hover:text-blue-700 font-bold focus:outline-none"
+                >
+                  Have a recovery code? Enter token →
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('signin');
+                    setErrorMsg('');
+                    setSuccessMsg('');
+                  }}
+                  className="text-slate-500 hover:text-slate-700 font-semibold focus:outline-none"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          ) : mode === 'reset' ? (
+            /* RESET PASSWORD FORM */
+            <form onSubmit={handleResetPassword} className="flex flex-col gap-4">
+              <Input
+                label="Recovery Token / Code *"
+                type="text"
+                value={resetToken}
+                onChange={(e) => setResetToken(e.target.value)}
+                placeholder="Paste the token sent to your email"
+                leftIcon={<KeyRound size={16} />}
+                inputSize="md"
+                className="font-mono"
+                required
+              />
+
+              <Input
+                label="New Password * (minimum 12 characters; include upper/lowercase, number & symbol)"
+                type={showNewPassword ? 'text' : 'password'}
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                placeholder="Enter new password"
+                leftIcon={<Lock size={16} />}
+                rightIcon={
+                  <button
+                    type="button"
+                    onClick={() => setShowNewPassword(!showNewPassword)}
+                    aria-label={showNewPassword ? 'Hide password' : 'Show password'}
+                    title={showNewPassword ? 'Hide password' : 'Show password'}
+                    className="text-slate-400 hover:text-slate-600 focus:outline-none p-1"
+                  >
+                    {showNewPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                }
+                minLength={8}
+                maxLength={128}
+                inputSize="md"
+                required
+              />
+
+              <Input
+                label="Confirm New Password *"
+                type={showConfirmPassword ? 'text' : 'password'}
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="Re-type new password"
+                leftIcon={<Lock size={16} />}
+                rightIcon={
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+                    title={showConfirmPassword ? 'Hide password' : 'Show password'}
+                    className="text-slate-400 hover:text-slate-600 focus:outline-none p-1"
+                  >
+                    {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                }
+                minLength={8}
+                maxLength={128}
+                inputSize="md"
+                required
+              />
+
+              <Button
+                type="submit"
+                variant="primary"
+                size="lg"
+                isLoading={isLoading}
+                className="w-full mt-2"
+              >
+                {isLoading ? 'Updating...' : 'Update Password'}
+              </Button>
+
+              <div className="text-center mt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('signin');
+                    setErrorMsg('');
+                    setSuccessMsg('');
+                  }}
+                  className="text-xs font-bold text-blue-600 hover:text-blue-700 focus:outline-none"
+                >
+                  Back to Sign In
+                </button>
+              </div>
+            </form>
+          ) : mode === 'signin' ? (
+            /* SIGN IN FORM */
+            <form onSubmit={handleSignIn} className="flex flex-col gap-4">
+              <Input
+                label={t.emailLabel}
+                type="email"
+                value={signInEmail}
+                onChange={(e) => setSignInEmail(e.target.value)}
+                placeholder={t.emailPlaceholder}
+                leftIcon={<Mail size={16} />}
+                error={fieldErrors['email']}
+                maxLength={255}
+                inputSize="md"
+                required
+              />
+
+              <Input
+                label={t.passwordLabel}
+                type={showSignInPassword ? 'text' : 'password'}
+                value={signInPassword}
+                onChange={(e) => setSignInPassword(e.target.value)}
+                placeholder={t.passwordPlaceholder}
+                leftIcon={<Lock size={16} />}
+                rightIcon={
+                  <button
+                    type="button"
+                    onClick={() => setShowSignInPassword(!showSignInPassword)}
+                    aria-label={showSignInPassword ? 'Hide password' : 'Show password'}
+                    title={showSignInPassword ? 'Hide password' : 'Show password'}
+                    className="text-slate-400 hover:text-slate-600 focus:outline-none p-1"
+                  >
+                    {showSignInPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                }
+                error={fieldErrors['password']}
+                inputSize="md"
+                required
+              />
+
+              <div className="flex items-center justify-between text-xs pt-1">
+                <label className="flex items-center gap-2 cursor-pointer text-slate-600 font-medium select-none">
+                  <input
+                    type="checkbox"
+                    checked={rememberMe}
+                    onChange={(e) => setRememberMe(e.target.checked)}
+                    className="accent-blue-600 w-4 h-4 rounded"
+                  />
+                  <span>{t.rememberMe}</span>
+                </label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setForgotEmail(signInEmail);
+                    setMode('forgot');
+                    setErrorMsg('');
+                    setSuccessMsg('');
+                  }}
+                  className="text-blue-600 hover:text-blue-700 font-bold focus:outline-none"
+                >
+                  {t.forgotPassword}
+                </button>
+              </div>
+
+              <Button
+                type="submit"
+                variant="primary"
+                size="lg"
+                isLoading={isLoading}
+                className="w-full mt-2"
+              >
+                {isLoading ? 'Authenticating...' : t.signInBtn}
+              </Button>
+
+              {/* Switch to Sign Up */}
+              <div className="text-center mt-3 text-xs text-slate-500">
+                {t.dontHaveAccount}{' '}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('signup');
+                    setErrorMsg('');
+                  }}
+                  className="text-blue-600 hover:text-blue-700 font-extrabold focus:outline-none ml-1"
+                >
+                  {t.signUp}
+                </button>
+              </div>
+            </form>
+          ) : (
+            /* SIGN UP FORM */
+            <form onSubmit={handleSignUp} className="flex flex-col gap-4">
+              <Input
+                label={`${t.fullNameLabel} *`}
+                type="text"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder={t.fullNamePlaceholder}
+                leftIcon={<User size={16} />}
+                error={fieldErrors['fullName'] || fieldErrors['name']}
+                minLength={2}
+                maxLength={100}
+                inputSize="md"
+                required
+              />
+
+              <Input
+                label={`${t.emailLabel} *`}
+                type="email"
+                value={signUpEmail}
+                onChange={(e) => setSignUpEmail(e.target.value)}
+                placeholder={t.emailPlaceholder}
+                leftIcon={<Mail size={16} />}
+                error={fieldErrors['email']}
+                maxLength={255}
+                inputSize="md"
+                required
+              />
+
+              <Input
+                label={`${t.passwordLabel} *`}
+                type={showSignUpPassword ? 'text' : 'password'}
+                value={signUpPassword}
+                onChange={(e) => setSignUpPassword(e.target.value)}
+                placeholder={t.passwordPlaceholder}
+                leftIcon={<Lock size={16} />}
+                rightIcon={
+                  <button
+                    type="button"
+                    onClick={() => setShowSignUpPassword(!showSignUpPassword)}
+                    aria-label={showSignUpPassword ? 'Hide password' : 'Show password'}
+                    title={showSignUpPassword ? 'Hide password' : 'Show password'}
+                    className="text-slate-400 hover:text-slate-600 focus:outline-none p-1"
+                  >
+                    {showSignUpPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                }
+                error={fieldErrors['password']}
+                minLength={8}
+                maxLength={128}
+                inputSize="md"
+                required
+              />
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <Select
+                  label={t.roleLabel}
+                  value={selectedRole}
+                  onChange={(e) => setSelectedRole(e.target.value as UserRole)}
+                  options={[
+                    { value: 'STUDENT', label: t.roleStudent },
+                    { value: 'INSTRUCTOR', label: t.roleTeacher },
+                    { value: 'INDEPENDENT_LEARNER', label: t.roleIndependent },
+                  ]}
+                  selectSize="md"
+                />
+
+                <Input
+                  label={t.institutionLabel}
+                  type="text"
+                  value={institutionName}
+                  onChange={(e) => setInstitutionName(e.target.value)}
+                  placeholder={t.institutionPlaceholder}
+                  leftIcon={<Building2 size={16} />}
+                  inputSize="md"
+                />
+              </div>
+
+              <Button
+                type="submit"
+                variant="primary"
+                size="lg"
+                isLoading={isLoading}
+                className="w-full mt-2"
+              >
+                {isLoading ? 'Creating Account...' : t.signUpBtn}
+              </Button>
+
+              {/* Switch to Sign In */}
+              <div className="text-center mt-3 text-xs text-slate-500">
+                {t.alreadyHaveAccount}{' '}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('signin');
+                    setErrorMsg('');
+                  }}
+                  className="text-blue-600 hover:text-blue-700 font-extrabold focus:outline-none ml-1"
+                >
+                  {t.signIn}
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
+      </main>
+    </div>
+  );
+};

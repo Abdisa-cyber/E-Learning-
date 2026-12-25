@@ -1,0 +1,415 @@
+import React from 'react';
+import { useApp } from '../context/AppContext';
+import { Logo } from './Logo';
+import { cn } from '../lib/utils';
+import {
+  LayoutDashboard,
+  BookOpen,
+  Compass,
+  LogOut,
+  PlusCircle,
+  Building2,
+  Award,
+  Video,
+  ShieldCheck,
+  GraduationCap,
+  X,
+  ChevronRight,
+  Search
+} from 'lucide-react';
+import { openCommandPalette } from './CommandPalette';
+
+export const Sidebar: React.FC = () => {
+  const { currentPage, setCurrentPage, currentUser, logoutUser, sidebarOpen, setSidebarOpen, openVerification, activeTenant } = useApp();
+  const role = currentUser?.activeRole || 'STUDENT';
+
+  const isTeacher = role === 'INSTRUCTOR';
+  const isSuperAdmin = role === 'PLATFORM_ADMIN';
+  const isInstitutionAdmin = role === 'INSTITUTION_ADMIN';
+
+  const handleNav = (action: () => void) => {
+    action();
+    if (sidebarOpen) {
+      setSidebarOpen(false);
+    }
+  };
+
+  const navItemClass = (isActive: boolean) =>
+    cn(
+      'flex items-center justify-between w-full px-3.5 py-2.5 rounded-xl text-sm transition-all duration-150 mb-1 text-left outline-none border-l-[3px] cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-400',
+      isActive
+        ? isInstitutionAdmin
+          ? 'bg-teal-500/15 text-white font-semibold border-teal-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
+          : 'bg-blue-500/15 text-white font-semibold border-blue-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
+        : 'bg-transparent text-slate-400 font-medium border-transparent hover:bg-white/[0.05] hover:text-slate-100'
+    );
+
+  const sectionLabelClass =
+    'text-[10px] font-bold text-slate-500 uppercase tracking-[0.14em] px-3.5 pt-4 pb-2 flex items-center gap-1.5';
+
+  return (
+    <>
+      {/* Mobile Backdrop Overlay */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 bg-slate-950/60 backdrop-blur-[2px] z-40 md:hidden transition-opacity"
+          onClick={() => setSidebarOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      <aside
+        className={cn(
+          'w-[268px] shrink-0 bg-[#0B1120] text-white border-r border-slate-800/90 flex flex-col justify-between p-5 z-50 fixed inset-y-0 left-0 md:sticky md:top-0 md:h-screen overflow-y-auto transition-transform duration-200 ease-out',
+          sidebarOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full md:translate-x-0'
+        )}
+      >
+        <div>
+          {/* Brand Header & Mobile Close */}
+          <div className="flex items-center justify-between mb-5 px-1.5 py-1">
+            <button
+              type="button"
+              onClick={() => handleNav(() => setCurrentPage('landing'))}
+              className="flex items-center gap-3 cursor-pointer bg-transparent border-0 p-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 rounded-xl"
+              title="Go to Homepage"
+            >
+              <Logo size={34} />
+              <div>
+                <div className="text-xl font-black tracking-tight leading-none text-white">
+                  <span>Edu</span>
+                  <span className="text-indigo-400">Sphere</span>
+                </div>
+                <div className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mt-1">
+                  Unified Enterprise LMS
+                </div>
+              </div>
+            </button>
+
+            {/* Close button visible exclusively on mobile */}
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(false)}
+              aria-label="Close navigation sidebar"
+              className="md:hidden inline-flex items-center justify-center p-1.5 rounded-lg bg-white/10 border border-white/15 text-slate-300 hover:text-white hover:bg-white/20 transition-colors cursor-pointer"
+            >
+              <X size={18} />
+            </button>
+          </div>
+
+          {/* Institution Tenant Pill if user belongs to an institution */}
+          {(activeTenant?.name || currentUser?.institutionalTitle || currentUser?.institutionId) && (
+            <div className="flex items-center gap-2 bg-white/[0.05] border border-white/10 rounded-xl px-2.5 py-2 mb-4 text-xs text-slate-200 font-semibold">
+              {activeTenant?.branding?.logoUrl ? (
+                <img
+                  src={activeTenant.branding.logoUrl}
+                  alt={activeTenant.name}
+                  className="w-5 h-5 rounded-md object-contain bg-white p-0.5 shrink-0"
+                />
+              ) : (
+                <Building2 size={13} className="text-teal-400 shrink-0" />
+              )}
+              <span className="truncate">
+                {activeTenant?.name || currentUser?.institutionalTitle || currentUser?.institutionId}
+              </span>
+            </div>
+          )}
+
+          {/* Navigation Section */}
+          <div className="flex flex-col">
+            <button
+              type="button"
+              onClick={() => handleNav(openCommandPalette)}
+              className="flex items-center justify-between w-full px-3 py-2 mb-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs text-slate-300 hover:text-white transition-colors cursor-pointer"
+            >
+              <span className="inline-flex items-center gap-2 font-medium">
+                <Search size={13} className="text-slate-400" />
+                <span>Quick Jump</span>
+              </span>
+              <kbd className="px-1.5 py-0.5 rounded bg-slate-900 border border-white/10 font-mono text-[10px] text-slate-400">
+                ⌘K
+              </kbd>
+            </button>
+            <div className={sectionLabelClass}>Main Workspace</div>
+
+            {isSuperAdmin ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => handleNav(() => setCurrentPage('admin-dashboard'))}
+                  className={navItemClass(currentPage === 'admin-dashboard')}
+                >
+                  <div className="flex items-center gap-3">
+                    <LayoutDashboard size={18} />
+                    <span>Super Admin Console</span>
+                  </div>
+                  {currentPage === 'admin-dashboard' && <ChevronRight size={14} className="text-blue-200" />}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleNav(() => setCurrentPage('institution-register'))}
+                  className={navItemClass(currentPage === 'institution-register')}
+                >
+                  <div className="flex items-center gap-3">
+                    <Building2 size={18} />
+                    <span>Onboard Institution</span>
+                  </div>
+                </button>
+              </>
+            ) : isInstitutionAdmin ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => handleNav(() => setCurrentPage('institution-admin'))}
+                  className={navItemClass(currentPage === 'institution-admin')}
+                >
+                  <div className="flex items-center gap-3">
+                    <Building2 size={18} />
+                    <span>Institution Admin</span>
+                  </div>
+                  {currentPage === 'institution-admin' && (
+                    <ChevronRight size={14} className="text-blue-200" />
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleNav(() => setCurrentPage('principal-console'))}
+                  className={navItemClass(currentPage === 'principal-console')}
+                >
+                  <div className="flex items-center gap-3">
+                    <GraduationCap size={18} />
+                    <span>Principal Oversight</span>
+                  </div>
+                  {currentPage === 'principal-console' && (
+                    <ChevronRight size={14} className="text-blue-200" />
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleNav(() => setCurrentPage('teacher-studio'))}
+                  className={navItemClass(currentPage === 'teacher-studio')}
+                >
+                  <div className="flex items-center gap-3">
+                    <BookOpen size={18} />
+                    <span>Course Studio</span>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleNav(() => setCurrentPage('live-classroom'))}
+                  className={navItemClass(currentPage === 'live-classroom')}
+                >
+                  <div className="flex items-center gap-3">
+                    <Video size={18} className={currentPage === 'live-classroom' ? 'text-white' : 'text-sky-400'} />
+                    <span>Live Classrooms</span>
+                  </div>
+                  <span className="inline-flex items-center gap-1 bg-red-500/20 text-red-300 border border-red-500/40 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold">
+                    <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+                    LIVE
+                  </span>
+                </button>
+              </>
+            ) : isTeacher ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => handleNav(() => setCurrentPage('teacher-studio'))}
+                  className={navItemClass(currentPage === 'teacher-studio')}
+                >
+                  <div className="flex items-center gap-3">
+                    <BookOpen size={18} />
+                    <span>Teacher Studio</span>
+                  </div>
+                  {currentPage === 'teacher-studio' && <ChevronRight size={14} className="text-blue-200" />}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleNav(() => setCurrentPage('teacher-studio'))}
+                  className={navItemClass(false)}
+                >
+                  <div className="flex items-center gap-3">
+                    <PlusCircle size={18} />
+                    <span>Create Course</span>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleNav(() => setCurrentPage('landing'))}
+                  className={navItemClass(false)}
+                >
+                  <div className="flex items-center gap-3">
+                    <Compass size={18} />
+                    <span>Course Catalog</span>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleNav(() => setCurrentPage('live-classroom'))}
+                  className={navItemClass(currentPage === 'live-classroom')}
+                >
+                  <div className="flex items-center gap-3">
+                    <Video size={18} className={currentPage === 'live-classroom' ? 'text-white' : 'text-sky-400'} />
+                    <span>Live Classroom</span>
+                  </div>
+                  <span className="inline-flex items-center gap-1 bg-red-500/20 text-red-300 border border-red-500/40 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold">
+                    <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+                    LIVE
+                  </span>
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => handleNav(() => setCurrentPage('learner-dashboard'))}
+                  className={navItemClass(currentPage === 'learner-dashboard')}
+                >
+                  <div className="flex items-center gap-3">
+                    <LayoutDashboard size={18} />
+                    <span>Learner Dashboard</span>
+                  </div>
+                  {currentPage === 'learner-dashboard' && <ChevronRight size={14} className="text-blue-200" />}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleNav(() => setCurrentPage('my-courses'))}
+                  className={navItemClass(currentPage === 'my-courses')}
+                >
+                  <div className="flex items-center gap-3">
+                    <BookOpen size={18} />
+                    <span>My Courses</span>
+                  </div>
+                  {currentPage === 'my-courses' && <ChevronRight size={14} className="text-blue-200" />}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleNav(() => setCurrentPage('landing'))}
+                  className={navItemClass(false)}
+                >
+                  <div className="flex items-center gap-3">
+                    <Compass size={18} />
+                    <span>Course Catalog</span>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleNav(() => setCurrentPage('live-classroom'))}
+                  className={navItemClass(currentPage === 'live-classroom')}
+                >
+                  <div className="flex items-center gap-3">
+                    <Video size={18} className={currentPage === 'live-classroom' ? 'text-white' : 'text-sky-400'} />
+                    <span>Live Class</span>
+                  </div>
+                  <span className="inline-flex items-center gap-1 bg-red-500/20 text-red-300 border border-red-500/40 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold">
+                    <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+                    LIVE
+                  </span>
+                </button>
+              </>
+            )}
+
+            {/* Credentials & Certificate Section */}
+            <div className={sectionLabelClass}>Credentials & Verification</div>
+
+            <button
+              type="button"
+              onClick={() => handleNav(() => openVerification(''))}
+              className={cn(
+                'flex items-center justify-between w-full px-3.5 py-2.5 rounded-xl text-sm transition-all duration-150 mb-1 text-left cursor-pointer border',
+                currentPage === 'certificate-verify'
+                  ? 'bg-blue-600 text-white border-blue-500 shadow-md shadow-blue-600/30'
+                  : 'bg-teal-500/10 border-teal-500/25 text-teal-300 hover:bg-teal-500/20 hover:text-teal-200'
+              )}
+            >
+              <div className="flex items-center gap-3">
+                <Award size={18} className={currentPage === 'certificate-verify' ? 'text-white' : 'text-teal-400'} />
+                <span className="font-bold">Get Certificate</span>
+              </div>
+              <span
+                className={cn(
+                  'text-[10px] font-extrabold px-1.5 py-0.5 rounded uppercase',
+                  currentPage === 'certificate-verify'
+                    ? 'bg-white/20 text-white'
+                    : 'bg-teal-500/20 text-teal-200'
+                )}
+              >
+                Official
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleNav(() => setCurrentPage('certificate-verify'))}
+              className={navItemClass(false)}
+            >
+              <div className="flex items-center gap-3">
+                <ShieldCheck size={18} className="text-slate-400" />
+                <span>Verify Certificates</span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        {/* Bottom Profile / Account Panel */}
+        <div className="pt-4 border-t border-white/10 mt-6">
+          {currentUser ? (
+            <div className="bg-white/[0.04] border border-white/10 rounded-2xl p-3 mb-2.5 backdrop-blur-md">
+              <div className="flex items-center gap-2.5">
+                <div className="relative w-9 h-9 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center text-sm font-extrabold shrink-0 ring-2 ring-blue-400/30">
+                  {currentUser.fullName ? currentUser.fullName.charAt(0).toUpperCase() : 'U'}
+                  <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-slate-950" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-sm font-bold text-white truncate">
+                    {currentUser.fullName}
+                  </div>
+                  <div className="inline-flex items-center mt-0.5">
+                    <span
+                      className={cn(
+                        'text-[10px] px-2 py-0.5 rounded font-bold tracking-wide uppercase',
+                        isTeacher
+                          ? 'text-emerald-300 bg-emerald-500/15'
+                          : isSuperAdmin
+                            ? 'text-amber-300 bg-amber-500/15'
+                            : isInstitutionAdmin
+                              ? 'text-teal-300 bg-teal-500/15'
+                              : 'text-indigo-300 bg-indigo-500/15'
+                      )}
+                    >
+                      {isTeacher
+                        ? 'Faculty Instructor'
+                        : isSuperAdmin
+                          ? 'Platform Super Admin'
+                          : isInstitutionAdmin
+                            ? 'Institution Admin'
+                            : 'Student'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : null}
+
+          <button
+            type="button"
+            onClick={() => handleNav(logoutUser)}
+            className="flex items-center gap-2.5 w-full px-3 py-2 rounded-xl text-sm font-semibold text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-colors cursor-pointer"
+            title="Sign out of EduSphere"
+          >
+            <LogOut size={16} />
+            <span>Sign Out</span>
+          </button>
+        </div>
+      </aside>
+    </>
+  );
+};
