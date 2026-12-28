@@ -23,7 +23,7 @@ import { api } from '../../api';
 import { ICourse } from '../../types';
 import { useApp } from '../../context/AppContext';
 import { CourseCardSkeleton } from '../ui/Skeleton';
-import { Button, Modal } from '../ui';
+import { Button, Modal, TextReveal, FadeUpText, ScrollReveal } from '../ui';
 import { cn } from '../../lib/utils';
 import { isDisallowedPrimaryCourse } from '../../lib/courseScope';
 
@@ -222,16 +222,24 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({
       {/* Header with Editorial Brand Accent */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
         <div className="max-w-3xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200/80 text-blue-700 text-xs font-bold uppercase tracking-wider mb-3 shadow-xs">
-            <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-            Verified Academic Directory
-          </div>
-          <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-950">
-            {title}
-          </h2>
-          <p className="mt-2.5 text-sm sm:text-base text-slate-600 leading-relaxed">
-            {subtitle}
-          </p>
+          <ScrollReveal yOffset={10} duration={0.75}>
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-50 dark:bg-blue-500/15 border border-blue-200/80 dark:border-blue-400/30 text-[#174A75] dark:text-sky-300 text-xs font-bold uppercase tracking-wider mb-3 shadow-xs">
+              <Sparkles className="w-3.5 h-3.5 text-[#167D9A] dark:text-cyan-300" />
+              Verified Academic Directory
+            </div>
+          </ScrollReveal>
+          <TextReveal
+            as="h2"
+            text={title}
+            stagger={0.055}
+            duration={0.9}
+            className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-950 dark:text-white"
+          />
+          <FadeUpText delay={0.22} duration={0.9}>
+            <p className="mt-2.5 text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+              {subtitle}
+            </p>
+          </FadeUpText>
         </div>
 
         {/* Dense / Relaxed View Toggle */}
@@ -241,10 +249,10 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({
               type="button"
               onClick={() => setIsDenseGrid(false)}
               className={cn(
-                'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer',
+                'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 flex items-center gap-1.5 cursor-pointer',
                 !isDenseGrid
-                  ? 'bg-white text-blue-700 shadow-xs font-bold'
-                  : 'text-slate-600 hover:text-slate-950'
+                  ? 'bg-white dark:bg-slate-900 text-orange-600 dark:text-orange-400 shadow-xs font-bold'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-orange-600 dark:hover:text-orange-400'
               )}
               title="Standard Grid"
             >
@@ -255,10 +263,10 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({
               type="button"
               onClick={() => setIsDenseGrid(true)}
               className={cn(
-                'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer',
+                'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 flex items-center gap-1.5 cursor-pointer',
                 isDenseGrid
-                  ? 'bg-white text-blue-700 shadow-xs font-bold'
-                  : 'text-slate-600 hover:text-slate-950'
+                  ? 'bg-white dark:bg-slate-900 text-orange-600 dark:text-orange-400 shadow-xs font-bold'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-orange-600 dark:hover:text-orange-400'
               )}
               title="Dense Grid"
             >
@@ -270,7 +278,7 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({
       </div>
 
       {/* Control Bar: Search Input + Sorting + Filter Tray */}
-      <div className="bg-white border border-stone-200/95 ring-1 ring-slate-900/[0.03] rounded-2xl p-4 sm:p-5 mb-7 shadow-[0_6px_24px_-8px_rgba(15,23,42,0.06)]">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200/95 dark:border-slate-800 ring-1 ring-slate-900/[0.03] dark:ring-white/[0.04] rounded-2xl p-4 sm:p-5 mb-7 shadow-soft">
         <div className="flex flex-col lg:flex-row gap-3.5 items-stretch lg:items-center justify-between">
           {/* Search Box */}
           <div className="relative flex-1 group">
@@ -352,14 +360,14 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({
                   'relative px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors duration-200 cursor-pointer border',
                   isSelected
                     ? 'text-white border-transparent'
-                    : 'bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 border-slate-200/80'
+                    : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-orange-50 dark:hover:bg-orange-500/15 hover:text-orange-600 dark:hover:text-orange-400 hover:border-orange-400/70 border-slate-200/80 dark:border-slate-700'
                 )}
               >
                 {isSelected && (
                   <motion.span
                     layoutId={`catalog-category-${categoryLayoutGroupId}`}
                     transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    className="absolute inset-0 rounded-full bg-slate-950 shadow-xs"
+                    className="absolute inset-0 rounded-full bg-orange-600 dark:bg-orange-500 shadow-xs"
                     aria-hidden="true"
                   />
                 )}
@@ -448,18 +456,7 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({
           </button>
         </div>
       ) : (
-        <motion.div
-          initial="hidden"
-          animate="visible"
-          variants={{
-            hidden: { opacity: 0 },
-            visible: {
-              opacity: 1,
-              transition: {
-                staggerChildren: 0.04,
-              },
-            },
-          }}
+        <div
           className={cn(
             'grid gap-6',
             isDenseGrid
@@ -468,17 +465,16 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({
           )}
         >
           <AnimatePresence>
-            {filteredCourses.map(course => (
+            {filteredCourses.map((course, idx) => (
               <motion.article
                 key={course.id}
                 layout
-                variants={{
-                  hidden: { opacity: 0, y: 12 },
-                  visible: { opacity: 1, y: 0, transition: { duration: 0.24 } },
-                }}
-                whileHover={{ y: -4, transition: { duration: 0.18 } }}
+                initial={{ opacity: 0.01, x: idx % 2 === 0 ? -40 : 40, y: 8 }}
+                whileInView={{ opacity: 1, x: 0, y: 0 }}
+                viewport={{ once: false, amount: 0.04 }}
+                transition={{ duration: 1.3, delay: (idx % 3) * 0.12, ease: [0.22, 1, 0.36, 1] }}
                 onClick={() => handleCardClick(course.id)}
-                className="group cursor-pointer bg-white border border-slate-200/95 ring-1 ring-slate-900/[0.03] hover:border-slate-300 shadow-xs hover:shadow-[0_18px_36px_-12px_rgba(15,23,42,0.12)] rounded-2xl overflow-hidden flex flex-col justify-between h-full transition-all duration-200"
+                className="group cursor-pointer bg-white dark:bg-slate-900 border border-blue-100/90 dark:border-slate-800 ring-1 ring-slate-900/[0.03] dark:ring-white/[0.04] shadow-soft card-hover-lift rounded-2xl overflow-hidden flex flex-col justify-between h-full"
               >
                 <div>
                   {/* Clean Image Stage */}
@@ -601,7 +597,7 @@ export const CourseCatalog: React.FC<CourseCatalogProps> = ({
               </motion.article>
             ))}
           </AnimatePresence>
-        </motion.div>
+        </div>
       )}
 
       {/* Quick Syllabus Preview Dialog */}

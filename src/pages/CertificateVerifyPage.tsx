@@ -22,13 +22,13 @@ import {
   ExternalLink,
   Award,
 } from 'lucide-react';
-import { Button, Badge, ToastViewport, useToast } from '../components/ui';
+import { Button, Badge, ToastViewport, useToast, Skeleton, TextReveal, FadeUpText } from '../components/ui';
 
 /* ─── Shimmer Skeleton ──────────────────────────────────────────────────── */
 const SkeletonLine: React.FC<{ widthClass?: string; heightClass?: string }> = ({
   widthClass = 'w-full',
   heightClass = 'h-3.5',
-}) => <div className={cn('rounded-md bg-slate-200 animate-pulse', widthClass, heightClass)} />;
+}) => <Skeleton className={cn('rounded-md', widthClass, heightClass)} />;
 
 const CertificateSkeleton: React.FC = () => (
   <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-md">
@@ -203,45 +203,62 @@ export const CertificateVerifyPage: React.FC = () => {
 
       {/* ── Print-isolated wrapper ── */}
       <div id="certificate-print-root" className="contents">
-        <div className="relative bg-mesh-hero min-h-screen px-4 sm:px-6 pt-8 sm:pt-12 pb-24 print:bg-white print:p-0 text-slate-900">
-          <div aria-hidden="true" className="absolute inset-0 bg-grid-pattern opacity-40 pointer-events-none print:hidden" />
-          <div className="relative z-10 max-w-[880px] mx-auto">
-            {/* ── Back button ── */}
-            <div className="mb-6 flex items-center justify-between gap-3 print:hidden">
-              <button
-                type="button"
-                onClick={() => setCurrentPage('landing')}
-                className="inline-flex items-center gap-1.5 bg-white/95 hover:bg-white text-slate-900 border border-slate-200/90 rounded-xl px-4 py-2 font-semibold text-xs sm:text-sm cursor-pointer shadow-xs hover:shadow-soft transition-all"
-              >
-                <ArrowLeft size={14} /> Back to Catalog
-              </button>
-
-              {certData && (
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-xs text-emerald-700 font-bold">
-                  <Lock size={12} /> SHA-256 Tamper-Evident
-                </div>
-              )}
+        <div className="relative bg-canvas min-h-screen pb-24 print:bg-white print:p-0 text-slate-900 dark:text-slate-100 transition-colors">
+          {/* Animated Navy-Cyan Verification Hero */}
+          <section className="relative overflow-hidden hero-navy-animated text-white border-b border-sky-400/20 pt-8 pb-16 sm:pt-12 sm:pb-20 px-4 sm:px-6 print:hidden">
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+              <div className="absolute -top-[30%] -left-[8%] h-[70%] w-[48%] rounded-full bg-blue-500/22 blur-[96px] animate-aurora-1 motion-reduce:animate-none" />
+              <div className="absolute -bottom-[28%] right-[4%] h-[68%] w-[46%] rounded-full bg-cyan-400/22 blur-[96px] animate-aurora-2 motion-reduce:animate-none" />
+              <div className="absolute inset-0 bg-grid-pattern-dark opacity-25" />
             </div>
+            <div className="relative z-10 max-w-[880px] mx-auto">
+              {/* ── Back button ── */}
+              <div className="mb-7 flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={() => setCurrentPage('landing')}
+                  className="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-xl px-4 py-2 font-semibold text-xs sm:text-sm cursor-pointer backdrop-blur-sm transition-all"
+                >
+                  <ArrowLeft size={14} /> Back to Catalog
+                </button>
 
-            {/* ── Page header ── */}
-            <div className="text-center mb-9 print:hidden">
-              <div className="inline-flex items-center gap-2 bg-white/90 border border-blue-200/80 text-blue-800 px-4 py-1.5 rounded-full font-bold text-xs tracking-wide mb-4 shadow-xs">
-                <ShieldCheck size={14} className="text-blue-600" />
-                <span>Public Cryptographic Credential Ledger</span>
+                {certData && (
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/35 text-xs text-emerald-100 font-bold">
+                    <Lock size={12} /> SHA-256 Tamper-Evident
+                  </div>
+                )}
               </div>
 
-              <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-950 tracking-tight m-0 mb-3 leading-tight">
-                Get Certificate &amp; Credential Verification
-              </h1>
-              <p className="text-slate-600 text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
-                Learners, employers, ministries, and universities can retrieve, download, and verify authentic completion and achievement certificates issued by accredited EduSphere institutions.
-              </p>
+              {/* ── Page header ── */}
+              <div className="text-center">
+                <div className="inline-flex items-center gap-2 bg-white/10 border border-sky-300/30 text-sky-100 px-4 py-1.5 rounded-full font-bold text-xs tracking-wide mb-4 backdrop-blur-sm">
+                  <ShieldCheck size={14} className="text-cyan-300" />
+                  <span>Public Cryptographic Credential Ledger</span>
+                </div>
+
+                <TextReveal
+                  as="h1"
+                  immediate
+                  text="Get Certificate & Credential Verification"
+                  stagger={0.055}
+                  duration={0.95}
+                  className="text-2xl sm:text-4xl lg:text-[2.6rem] font-extrabold text-white tracking-tight m-0 mb-3 leading-tight"
+                />
+                <FadeUpText immediate delay={0.3} duration={0.85}>
+                  <p className="text-sky-100/85 text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
+                    Learners, employers, ministries, and universities can retrieve, download, and verify authentic completion and achievement certificates issued by accredited EduSphere institutions.
+                  </p>
+                </FadeUpText>
+              </div>
             </div>
+          </section>
+
+          <div className="relative z-10 max-w-[880px] mx-auto px-4 sm:px-6 -mt-8 print:mt-0 print:px-0">
 
             {/* ── Search form ── */}
             <form
               onSubmit={handleSearch}
-              className="flex flex-col sm:flex-row gap-2.5 max-w-[660px] mx-auto mb-10 p-1.5 rounded-2xl bg-white/95 border border-slate-200/90 shadow-soft focus-within:border-blue-500/60 focus-within:ring-4 focus-within:ring-blue-500/10 transition-all print:hidden"
+              className="flex flex-col sm:flex-row gap-2.5 max-w-[660px] mx-auto mb-10 p-1.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700 shadow-elevated focus-within:border-[#167D9A] focus-within:ring-4 focus-within:ring-cyan-500/15 transition-all print:hidden"
             >
               <div className="relative flex-1 flex items-center">
                 <Search
@@ -253,7 +270,7 @@ export const CertificateVerifyPage: React.FC = () => {
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
                   placeholder="Enter unique Certificate Code (e.g. EDU-XXXX-XXXX-XXXX)"
-                  className="w-full h-11 pl-10 pr-4 rounded-xl bg-transparent text-sm sm:text-base text-slate-950 outline-none placeholder:text-slate-400"
+                  className="w-full h-11 pl-10 pr-4 rounded-xl bg-transparent text-sm sm:text-base text-slate-950 dark:text-white outline-none placeholder:text-slate-400"
                 />
               </div>
               <Button
@@ -339,9 +356,9 @@ export const CertificateVerifyPage: React.FC = () => {
                   </span>
                 </div>
 
-                {/* ── Embossed Diploma canvas ── */}
-                <div className="p-3 sm:p-5 bg-gradient-to-br from-slate-50 via-amber-50/20 to-blue-50/20">
-                  <div className="px-5 sm:px-10 pt-10 pb-9 relative overflow-hidden bg-white rounded-xl border-2 border-amber-200/75 shadow-inner">
+                {/* ── Embossed Diploma canvas (always rendered on crisp white paper) ── */}
+                <div data-certificate-paper="true" className="certificate-paper p-3 sm:p-5 bg-gradient-to-br from-slate-50 via-amber-50/20 to-blue-50/20">
+                  <div data-certificate-paper="true" className="certificate-paper px-5 sm:px-10 pt-10 pb-9 relative overflow-hidden bg-white rounded-xl border-2 border-amber-200/75 shadow-inner">
                     {/* Inner hairline rule */}
                     <div aria-hidden className="pointer-events-none absolute inset-2.5 rounded-lg border border-blue-200/50" />
 

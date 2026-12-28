@@ -39,7 +39,7 @@ import {
   ChevronDown,
   X,
 } from 'lucide-react';
-import { Button, Badge, StatCard, ToastViewport, useToast } from '../components/ui';
+import { Button, Badge, StatCard, ToastViewport, useToast, Breadcrumb, ScrollReveal, StaggerRevealGroup, StaggerRevealItem, alternatingDirection, floatingClass } from '../components/ui';
 
 export const TeacherCourseStudio: React.FC = () => {
   const { setCurrentPage, openCourse } = useApp();
@@ -713,54 +713,73 @@ export const TeacherCourseStudio: React.FC = () => {
     'w-full h-10 px-3 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 placeholder:text-slate-400';
 
   return (
-    <div className="flex flex-col md:flex-row min-h-screen bg-[#F6F5F1] text-slate-900">
+    <div className="flex flex-col md:flex-row min-h-screen bg-canvas text-slate-900 dark:text-slate-100 transition-colors">
       <Sidebar />
       <ToastViewport toast={toast} onDismiss={dismissToast} />
 
       <main className="flex-1 min-w-0 px-4 py-6 sm:px-6 lg:px-8 max-w-[1440px]">
-        {/* Header Section */}
+        <Breadcrumb
+          className="mb-4"
+          items={[
+            { label: 'Home', onClick: () => setCurrentPage('landing') },
+            { label: 'Teacher Studio' },
+          ]}
+        />
+        {/* Animated Navy-Cyan Faculty Studio Header */}
         <motion.div
           initial={false}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-7 p-6 sm:p-7 rounded-2xl border border-slate-200/90 border-l-4 border-l-blue-600 ring-1 ring-slate-900/[0.03] bg-white shadow-xs"
+          className="mb-7 p-6 sm:p-8 rounded-3xl hero-navy-animated border border-sky-400/20 text-white shadow-elevated relative overflow-hidden"
         >
-          <div className="flex items-center gap-2 mb-2">
-            <span className="inline-flex items-center gap-1.5 bg-blue-50 text-blue-700 border border-blue-200/80 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
-              Curriculum Authoring Studio
-            </span>
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-grid-pattern-dark opacity-25" />
+          <div className="relative z-10">
+            <div className="flex items-center gap-2 mb-2.5">
+              <span className="inline-flex items-center gap-1.5 bg-white/10 text-sky-100 border border-sky-300/30 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider backdrop-blur-sm">
+                Curriculum Authoring Studio
+              </span>
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight m-0">
+              Course Creator
+            </h1>
+            <p className="text-sky-100/85 text-sm mt-1.5 mb-0 max-w-2xl">
+              Design accredited multi-tier courses, upload media lessons, and set proctored examination benchmarks.
+            </p>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight m-0">
-            Course Creator
-          </h1>
-          <p className="text-slate-600 text-sm mt-1.5 mb-0">
-            Design accredited multi-tier courses, upload media lessons, and set proctored examination benchmarks.
-          </p>
         </motion.div>
 
         {/* Metric Summary Strip */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-          <StatCard
-            label="Total Courses"
-            value={existingCourses.length}
-            subtext="Authored in platform catalog"
-            icon={<BookOpen size={20} />}
-            color="indigo"
-          />
-          <StatCard
-            label="Total Curriculum Modules"
-            value={existingCourses.reduce((sum, c) => sum + (c.modules?.length || 0), 0)}
-            subtext="Structured learning units"
-            icon={<Layers size={20} />}
-            color="primary"
-          />
-          <StatCard
-            label="Faculty Accreditation"
-            value="Verified Faculty"
-            subtext="Approved for course publishing"
-            icon={<ShieldCheck size={20} />}
-            color="teal"
-          />
-        </div>
+        <StaggerRevealGroup className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6" staggerDelay={0.14}>
+          <StaggerRevealItem direction="left" distance={36} duration={1.25}>
+            <StatCard
+              className={floatingClass(0)}
+              label="Total Courses"
+              value={existingCourses.length}
+              subtext="Authored in platform catalog"
+              icon={<BookOpen size={20} />}
+              color="indigo"
+            />
+          </StaggerRevealItem>
+          <StaggerRevealItem direction="up" distance={28} duration={1.25}>
+            <StatCard
+              className={floatingClass(1)}
+              label="Total Curriculum Modules"
+              value={existingCourses.reduce((sum, c) => sum + (c.modules?.length || 0), 0)}
+              subtext="Structured learning units"
+              icon={<Layers size={20} />}
+              color="primary"
+            />
+          </StaggerRevealItem>
+          <StaggerRevealItem direction="right" distance={36} duration={1.25}>
+            <StatCard
+              className={floatingClass(2)}
+              label="Faculty Accreditation"
+              value="Verified Faculty"
+              subtext="Approved for course publishing"
+              icon={<ShieldCheck size={20} />}
+              color="teal"
+            />
+          </StaggerRevealItem>
+        </StaggerRevealGroup>
 
         {/* Workspace Mode Switcher Tabs */}
         <div className="flex flex-wrap gap-2.5 mb-6 border-b border-slate-200 pb-3.5">
@@ -851,11 +870,11 @@ export const TeacherCourseStudio: React.FC = () => {
                 </Button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-                {existingCourses.map((course) => (
+              <StaggerRevealGroup className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5" staggerDelay={0.14}>
+                {existingCourses.map((course, idx) => (
+                  <StaggerRevealItem key={course.id} direction={alternatingDirection(idx)} distance={38} duration={1.3} className="h-full">
                   <div
-                    key={course.id}
-                    className="bg-white rounded-2xl border border-slate-200 hover:border-slate-300 shadow-xs p-5 flex flex-col justify-between transition-all"
+                    className="h-full bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs p-5 flex flex-col justify-between card-hover-lift"
                   >
                     <div>
                       <div className="flex justify-between items-start gap-2 mb-2.5 flex-wrap">
@@ -952,8 +971,9 @@ export const TeacherCourseStudio: React.FC = () => {
                       </Button>
                     </div>
                   </div>
+                  </StaggerRevealItem>
                 ))}
-              </div>
+              </StaggerRevealGroup>
             )}
           </div>
         ) : activeTab === 'exams' ? (

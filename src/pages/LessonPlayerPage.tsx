@@ -403,23 +403,23 @@ export const LessonPlayerPage: React.FC = () => {
         : 'video/mp4';
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-indigo-500 selection:text-white">
-      {/* Cinematic Top Navigation Bar */}
-      <header className="sticky top-0 z-40 bg-slate-950/80 backdrop-blur-xl border-b border-slate-800/80 px-4 sm:px-8 py-3.5 flex items-center justify-between gap-4">
+    <div className="min-h-screen bg-[#07152E] text-slate-100 flex flex-col font-sans selection:bg-cyan-500 selection:text-white">
+      {/* Cinematic Navy-Cyan Top Navigation Bar */}
+      <header className="sticky top-0 z-40 bg-[#07152E]/90 backdrop-blur-xl border-b border-sky-400/15 px-4 sm:px-8 py-3.5 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
           <button
             onClick={() => setCurrentPage('course-detail')}
-            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-semibold text-slate-300 hover:text-white transition-all active:scale-95 shrink-0"
+            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-sky-100 hover:text-white transition-all active:scale-95 shrink-0 cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Back to Syllabus</span>
           </button>
-          <div className="h-4 w-[1px] bg-slate-800 hidden sm:block" />
+          <div className="h-4 w-[1px] bg-white/15 hidden sm:block" />
           <div className="truncate">
-            <span className="text-xs text-indigo-400 font-semibold uppercase tracking-wider block sm:inline mr-2">
+            <span className="text-xs text-sky-300 font-semibold uppercase tracking-wider block sm:inline mr-2">
               {course.title}
             </span>
-            <span className="text-xs text-slate-400 truncate hidden md:inline">
+            <span className="text-xs text-slate-300/80 truncate hidden md:inline">
               / {lesson.title}
             </span>
           </div>
@@ -427,14 +427,14 @@ export const LessonPlayerPage: React.FC = () => {
 
         {/* Action Controls & Progress Pill */}
         <div className="flex items-center gap-3 shrink-0">
-          <div className="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900/90 border border-slate-800 text-xs">
-            <span className="text-slate-400">Progress:</span>
-            <span className="font-bold text-indigo-400">{Math.round(progressPercent)}%</span>
+          <div className="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs">
+            <span className="text-sky-100/80">Progress:</span>
+            <span className="font-bold text-cyan-300 tabular-nums">{Math.round(progressPercent)}%</span>
           </div>
 
           <button
             onClick={() => setIsTheaterMode(!isTheaterMode)}
-            className="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-white transition-all text-xs flex items-center gap-1.5"
+            className="p-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-sky-100 hover:text-white transition-all text-xs flex items-center gap-1.5 cursor-pointer"
             title={isTheaterMode ? 'Exit Theater Mode' : 'Enter Theater Mode'}
           >
             {isTheaterMode ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
@@ -444,6 +444,12 @@ export const LessonPlayerPage: React.FC = () => {
           </button>
         </div>
       </header>
+      <div className="w-full h-1 bg-white/10">
+        <div
+          style={{ width: `${Math.min(100, Math.max(0, Math.round(progressPercent)))}%` }}
+          className="h-full bg-gradient-to-r from-[#174A75] via-[#167D9A] to-sky-300 transition-all duration-500"
+        />
+      </div>
 
       {/* Main Workspace Stage */}
       <main className="flex-1 w-full max-w-[1600px] mx-auto p-4 sm:p-6 lg:p-8 flex flex-col gap-8">

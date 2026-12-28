@@ -26,9 +26,10 @@ import {
   PauseCircle,
   PlayCircle,
 } from 'lucide-react';
-import { Button, Badge, Modal, EmptyState, StatCard, ToastViewport, useToast } from '../components/ui';
+import { Button, Badge, Modal, EmptyState, StatCard, ToastViewport, useToast, Breadcrumb, ScrollReveal, StaggerRevealGroup, StaggerRevealItem, floatingClass } from '../components/ui';
 
 export const AdminDashboard: React.FC = () => {
+  const { setCurrentPage } = useApp();
   const { toast, showToast, dismissToast } = useToast();
   const [tenants, setTenants] = useState<ITenant[]>([]);
   const [admissions, setAdmissions] = useState<any[]>([]);
@@ -205,19 +206,27 @@ export const AdminDashboard: React.FC = () => {
     'w-full h-10 px-3 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 placeholder:text-slate-400';
 
   return (
-    <div className="flex flex-col md:flex-row min-h-screen bg-[#F6F5F1] text-slate-900">
+    <div className="flex flex-col md:flex-row min-h-screen bg-canvas text-slate-900 dark:text-slate-100 transition-colors">
       <Sidebar />
 
       <main className="flex-1 min-w-0 px-4 py-6 sm:px-6 lg:px-8 max-w-[1440px]">
         <ToastViewport toast={toast} onDismiss={dismissToast} />
+        <Breadcrumb
+          className="mb-4"
+          items={[
+            { label: 'Home', onClick: () => setCurrentPage('landing') },
+            { label: 'Platform Super Admin' },
+          ]}
+        />
 
-        {/* Super Admin Console Header Bar (Distinct Dark Sovereign Control Plane) */}
+        {/* Super Admin Console Header Bar (Animated Navy-Cyan Control Plane) */}
         <motion.div
           initial={false}
           animate={{ opacity: 1, y: 0 }}
-          className="flex flex-wrap justify-between items-center gap-4 mb-7 p-6 sm:p-7 rounded-3xl border border-indigo-900/60 bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 text-white shadow-elevated"
+          className="relative overflow-hidden flex flex-wrap justify-between items-center gap-4 mb-7 p-6 sm:p-8 rounded-3xl border border-sky-400/20 hero-navy-animated text-white shadow-elevated"
         >
-          <div>
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-grid-pattern-dark opacity-25" />
+          <div className="relative z-10">
             <div className="flex flex-wrap items-center gap-2.5 mb-2">
               <span className="inline-flex items-center gap-1.5 bg-white text-slate-950 px-3 py-1 rounded-full text-xs font-bold shadow-xs">
                 <MinistryLogo size={14} />
@@ -236,7 +245,7 @@ export const AdminDashboard: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="relative z-10 flex flex-wrap items-center gap-2.5">
             <Button
               variant="primary"
               size="md"
@@ -245,73 +254,86 @@ export const AdminDashboard: React.FC = () => {
             >
               Add Institution
             </Button>
-            <Button
-              variant="secondary"
-              size="md"
-              onClick={loadData}
-              isLoading={isLoadingData}
-              icon={<RefreshCw size={14} />}
-              title="Reload live database records"
-            >
-              Refresh
-            </Button>
+          <Button
+            variant="outline"
+            size="md"
+            onClick={loadData}
+            isLoading={isLoadingData}
+            icon={<RefreshCw size={14} />}
+            title="Reload live database records"
+            className="bg-white/10 hover:bg-white/20 text-white border-white/25 hover:border-white/40"
+          >
+            Refresh
+          </Button>
           </div>
         </motion.div>
 
         {/* 4 Standardized Metric Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-7">
-          <StatCard
-            label="Accredited Institutions"
-            value={tenants.length || metrics.totalInstitutions}
-            subtext={`${tenants.filter((t) => t.status === 'PENDING_VERIFICATION').length} awaiting acceptance`}
-            icon={<Building2 size={20} />}
-            color="indigo"
-          />
-          <StatCard
-            label="Admissions Queue"
-            value={admissions.length}
-            subtext={`${admissions.filter((a) => a.status === 'PENDING').length} pending intake`}
-            icon={<UserCheck size={20} />}
-            color="primary"
-          />
-          <StatCard
-            label="Platform Users"
-            value={metrics.totalUsers.toLocaleString()}
-            subtext="Multi-tenant isolated"
-            icon={<Users size={20} />}
-            color="purple"
-          />
-          <StatCard
-            label="Accredited Courses"
-            value={metrics.totalCourses}
-            subtext="Active syllabi"
-            icon={<BookOpen size={20} />}
-            color="teal"
-          />
-        </div>
+        <StaggerRevealGroup className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-7" staggerDelay={0.14}>
+          <StaggerRevealItem direction="left" distance={36} duration={1.25}>
+            <StatCard
+              className={floatingClass(0)}
+              label="Accredited Institutions"
+              value={tenants.length || metrics.totalInstitutions}
+              subtext={`${tenants.filter((t) => t.status === 'PENDING_VERIFICATION').length} awaiting acceptance`}
+              icon={<Building2 size={20} />}
+              color="indigo"
+            />
+          </StaggerRevealItem>
+          <StaggerRevealItem direction="right" distance={36} duration={1.25}>
+            <StatCard
+              className={floatingClass(1)}
+              label="Admissions Queue"
+              value={admissions.length}
+              subtext={`${admissions.filter((a) => a.status === 'PENDING').length} pending intake`}
+              icon={<UserCheck size={20} />}
+              color="primary"
+            />
+          </StaggerRevealItem>
+          <StaggerRevealItem direction="left" distance={36} duration={1.25}>
+            <StatCard
+              className={floatingClass(2)}
+              label="Platform Users"
+              value={metrics.totalUsers.toLocaleString()}
+              subtext="Multi-tenant isolated"
+              icon={<Users size={20} />}
+              color="purple"
+            />
+          </StaggerRevealItem>
+          <StaggerRevealItem direction="right" distance={36} duration={1.25}>
+            <StatCard
+              className={floatingClass(3)}
+              label="Accredited Courses"
+              value={metrics.totalCourses}
+              subtext="Active syllabi"
+              icon={<BookOpen size={20} />}
+              color="teal"
+            />
+          </StaggerRevealItem>
+        </StaggerRevealGroup>
 
         {/* Segmented Tab Navigation Bar */}
-        <div className="flex items-center gap-1 border-b border-slate-200 mb-6 overflow-x-auto whitespace-nowrap">
+        <div className="flex items-center gap-1 border-b border-slate-200 dark:border-slate-800 mb-6 overflow-x-auto whitespace-nowrap max-w-full min-w-0">
           <button
             type="button"
             onClick={() => setActiveTab('institutions')}
             className={cn(
-              'relative px-4 py-3 bg-transparent text-sm cursor-pointer inline-flex items-center gap-2 transition-colors',
+              'relative px-4 py-3 bg-transparent text-sm cursor-pointer inline-flex items-center gap-2 transition-colors duration-200',
               activeTab === 'institutions'
-                ? 'text-blue-700 font-bold'
-                : 'text-slate-500 hover:text-slate-900 font-semibold'
+                ? 'text-orange-600 dark:text-orange-400 font-bold'
+                : 'text-slate-600 dark:text-slate-300 hover:text-orange-600 dark:hover:text-orange-400 font-semibold'
             )}
           >
             <Building2 size={16} />
             <span>Institution Accreditation &amp; Onboarding</span>
-            <span className="bg-slate-100 text-slate-800 px-1.5 py-0.5 rounded-full text-xs font-bold">
+            <span className="bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 px-1.5 py-0.5 rounded-full text-xs font-bold">
               {tenants.length}
             </span>
             {activeTab === 'institutions' && (
               <motion.span
                 layoutId="admin-console-tab"
                 transition={{ type: 'spring', stiffness: 450, damping: 35 }}
-                className="absolute bottom-0 inset-x-0 h-[2.5px] bg-blue-700 rounded-full"
+                className="absolute bottom-0 inset-x-0 h-[2.5px] bg-orange-500 dark:bg-orange-400 rounded-full"
               />
             )}
           </button>
@@ -320,10 +342,10 @@ export const AdminDashboard: React.FC = () => {
             type="button"
             onClick={() => setActiveTab('admissions')}
             className={cn(
-              'relative px-4 py-3 bg-transparent text-sm cursor-pointer inline-flex items-center gap-2 transition-colors',
+              'relative px-4 py-3 bg-transparent text-sm cursor-pointer inline-flex items-center gap-2 transition-colors duration-200',
               activeTab === 'admissions'
-                ? 'text-blue-700 font-bold'
-                : 'text-slate-500 hover:text-slate-900 font-semibold'
+                ? 'text-orange-600 dark:text-orange-400 font-bold'
+                : 'text-slate-600 dark:text-slate-300 hover:text-orange-600 dark:hover:text-orange-400 font-semibold'
             )}
           >
             <UserCheck size={16} />
@@ -332,8 +354,8 @@ export const AdminDashboard: React.FC = () => {
               className={cn(
                 'px-1.5 py-0.5 rounded-full text-xs font-bold',
                 admissions.filter((a) => a.status === 'PENDING').length > 0
-                  ? 'bg-amber-100 text-amber-700'
-                  : 'bg-slate-100 text-slate-700'
+                  ? 'bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
               )}
             >
               {admissions.length}
@@ -342,7 +364,7 @@ export const AdminDashboard: React.FC = () => {
               <motion.span
                 layoutId="admin-console-tab"
                 transition={{ type: 'spring', stiffness: 450, damping: 35 }}
-                className="absolute bottom-0 inset-x-0 h-[2.5px] bg-blue-700 rounded-full"
+                className="absolute bottom-0 inset-x-0 h-[2.5px] bg-orange-500 dark:bg-orange-400 rounded-full"
               />
             )}
           </button>
@@ -351,10 +373,10 @@ export const AdminDashboard: React.FC = () => {
             type="button"
             onClick={() => setActiveTab('org-users')}
             className={cn(
-              'relative px-4 py-3 bg-transparent text-sm cursor-pointer inline-flex items-center gap-2 transition-colors',
+              'relative px-4 py-3 bg-transparent text-sm cursor-pointer inline-flex items-center gap-2 transition-colors duration-200',
               activeTab === 'org-users'
-                ? 'text-blue-700 font-bold'
-                : 'text-slate-500 hover:text-slate-900 font-semibold'
+                ? 'text-orange-600 dark:text-orange-400 font-bold'
+                : 'text-slate-600 dark:text-slate-300 hover:text-orange-600 dark:hover:text-orange-400 font-semibold'
             )}
           >
             <Users size={16} />
@@ -363,7 +385,7 @@ export const AdminDashboard: React.FC = () => {
               <motion.span
                 layoutId="admin-console-tab"
                 transition={{ type: 'spring', stiffness: 450, damping: 35 }}
-                className="absolute bottom-0 inset-x-0 h-[2.5px] bg-blue-700 rounded-full"
+                className="absolute bottom-0 inset-x-0 h-[2.5px] bg-orange-500 dark:bg-orange-400 rounded-full"
               />
             )}
           </button>
@@ -372,10 +394,10 @@ export const AdminDashboard: React.FC = () => {
             type="button"
             onClick={() => setActiveTab('audit')}
             className={cn(
-              'relative px-4 py-3 bg-transparent text-sm cursor-pointer inline-flex items-center gap-2 transition-colors',
+              'relative px-4 py-3 bg-transparent text-sm cursor-pointer inline-flex items-center gap-2 transition-colors duration-200',
               activeTab === 'audit'
-                ? 'text-blue-700 font-bold'
-                : 'text-slate-500 hover:text-slate-900 font-semibold'
+                ? 'text-orange-600 dark:text-orange-400 font-bold'
+                : 'text-slate-600 dark:text-slate-300 hover:text-orange-600 dark:hover:text-orange-400 font-semibold'
             )}
           >
             <Clock size={16} />
@@ -384,7 +406,7 @@ export const AdminDashboard: React.FC = () => {
               <motion.span
                 layoutId="admin-console-tab"
                 transition={{ type: 'spring', stiffness: 450, damping: 35 }}
-                className="absolute bottom-0 inset-x-0 h-[2.5px] bg-blue-700 rounded-full"
+                className="absolute bottom-0 inset-x-0 h-[2.5px] bg-orange-500 dark:bg-orange-400 rounded-full"
               />
             )}
           </button>
@@ -392,7 +414,8 @@ export const AdminDashboard: React.FC = () => {
 
         {/* TAB 1: INSTITUTION ACCREDITATION */}
         {activeTab === 'institutions' && (
-          <div className="bg-white border border-slate-200/90 rounded-2xl p-5 sm:p-6 shadow-soft">
+          <ScrollReveal direction="up" distance={26} duration={1.25}>
+          <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-soft min-w-0 max-w-full">
             {/* Search and Filters */}
             <div className="flex flex-wrap justify-between items-center gap-4 mb-5">
               <div className="relative min-w-[240px] flex-1 max-w-sm">
@@ -576,6 +599,7 @@ export const AdminDashboard: React.FC = () => {
               </table>
             </div>
           </div>
+          </ScrollReveal>
         )}
 
         {/* TAB 2: STUDENT ADMISSIONS QUEUE */}

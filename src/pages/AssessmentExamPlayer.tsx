@@ -744,9 +744,9 @@ export const AssessmentExamPlayer: React.FC = () => {
           </div>
 
           {/* Slim Smart Progress Bar */}
-          <div className="h-1 w-full bg-slate-100 overflow-hidden">
+          <div className="h-1.5 w-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-blue-600 to-emerald-500 transition-all duration-300"
+              className="h-full bg-gradient-to-r from-[#174A75] via-[#167D9A] to-sky-400 transition-all duration-500"
               style={{ width: `${progressPct}%` }}
             />
           </div>

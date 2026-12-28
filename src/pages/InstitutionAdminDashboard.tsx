@@ -24,7 +24,7 @@ import {
   X,
   GraduationCap,
 } from 'lucide-react';
-import { Button, StatCard, Badge, Modal, Input, EmptyState, LoadingState, ToastViewport, useToast } from '../components/ui';
+import { Button, StatCard, Badge, Modal, Input, EmptyState, LoadingState, ToastViewport, useToast, Breadcrumb, StaggerRevealGroup, StaggerRevealItem, floatingClass } from '../components/ui';
 
 type InstTab = 'users' | 'branding' | 'courses' | 'exams' | 'admissions' | 'announcements';
 
@@ -157,74 +157,86 @@ export const InstitutionAdminDashboard: React.FC = () => {
 
   const tabClass = (key: InstTab) =>
     cn(
-      'relative px-4 py-3 bg-transparent text-sm cursor-pointer inline-flex items-center gap-2 transition-colors whitespace-nowrap',
-      activeTab === key ? 'text-teal-700 font-bold' : 'text-slate-600 hover:text-slate-900 font-semibold'
+      'relative px-4 py-3 bg-transparent text-sm cursor-pointer inline-flex items-center gap-2 transition-colors duration-200 whitespace-nowrap',
+      activeTab === key
+        ? 'text-orange-600 dark:text-orange-400 font-bold'
+        : 'text-slate-600 dark:text-slate-300 hover:text-orange-600 dark:hover:text-orange-400 font-semibold'
     );
 
   const pendingCoursesCount = coursesQueue.filter((c) => c.approvalStatus !== 'APPROVED').length;
   const pendingExamsCount = examQueue.filter((e) => e.status === 'PENDING_REVIEW').length;
 
   return (
-    <div className="flex flex-col md:flex-row min-h-screen bg-[#F6F5F1] text-slate-900">
+    <div className="flex flex-col md:flex-row min-h-screen bg-canvas text-slate-900 dark:text-slate-100 transition-colors">
       <Sidebar />
 
       <main className="flex-1 min-w-0 px-4 py-6 sm:px-6 lg:px-8 max-w-[1440px]">
         <ToastViewport toast={toast} onDismiss={dismissToast} />
+        <Breadcrumb
+          className="mb-4"
+          items={[
+            { label: 'Home', onClick: () => setCurrentPage('landing') },
+            { label: 'Institution Admin' },
+          ]}
+        />
 
-        {/* Dedicated Organization Admin Banner */}
+        {/* Animated Navy-Cyan Organization Admin Banner */}
         <motion.div
           initial={false}
           animate={{ opacity: 1, y: 0 }}
-          className="rounded-2xl border border-slate-200/90 ring-1 ring-slate-900/[0.03] bg-white px-6 py-6 sm:px-7 sm:py-7 mb-7 shadow-xs flex flex-wrap justify-between items-center gap-4"
+          className="relative overflow-hidden rounded-3xl border border-sky-400/20 hero-navy-animated text-white px-6 py-6 sm:px-8 sm:py-7 mb-7 shadow-elevated flex flex-wrap justify-between items-center gap-4"
           style={{ borderTopWidth: '3px', borderTopColor: brandPrimary }}
         >
-          <div className="flex items-start gap-4">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-grid-pattern-dark opacity-25" />
+          <div className="relative z-10 flex items-start gap-4">
             {activeTenant?.branding?.logoUrl ? (
               <img
                 src={activeTenant.branding.logoUrl}
                 alt={`${orgName} logo`}
-                className="w-12 h-12 rounded-2xl object-contain bg-white border border-slate-200 p-1 shadow-xs shrink-0"
+                className="w-12 h-12 rounded-2xl object-contain bg-white border border-white/25 p-1 shadow-sm shrink-0"
               />
             ) : (
-              <div className="w-12 h-12 rounded-2xl bg-teal-600 text-white flex items-center justify-center shadow-xs shrink-0">
+              <div className="w-12 h-12 rounded-2xl bg-white/15 border border-white/20 text-cyan-200 flex items-center justify-center shadow-sm shrink-0">
                 <Building2 size={22} />
               </div>
             )}
 
             <div>
               <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                <span className="inline-flex items-center gap-1.5 bg-teal-50 border border-teal-200 text-teal-800 px-3 py-0.5 rounded-full text-xs font-extrabold uppercase tracking-wider">
-                  <Building2 size={13} />
+                <span className="inline-flex items-center gap-1.5 bg-white/10 border border-sky-300/30 text-sky-100 px-3 py-0.5 rounded-full text-xs font-extrabold uppercase tracking-wider backdrop-blur-sm">
+                  <Building2 size={13} className="text-cyan-300" />
                   Institution Admin Dashboard
                 </span>
-                <span className="text-xs font-semibold text-slate-600">
+                <span className="text-xs font-semibold text-sky-100/85">
                   {orgName}
                 </span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight m-0">
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight m-0">
                 Organization Management Console
               </h1>
-              <p className="text-slate-600 text-xs sm:text-sm mt-1 mb-0">
+              <p className="text-sky-100/85 text-xs sm:text-sm mt-1 mb-0">
                 {activeTenant?.branding?.portalTagline ||
                   'Manage your organization’s instructors, learners, enrollments, course & exam approvals, and portal branding.'}
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-2.5">
+          <div className="relative z-10 flex flex-wrap gap-2.5">
             <Button
-              variant="secondary"
+              variant="outline"
               size="md"
               onClick={() => setCurrentPage('teacher-studio')}
               icon={<BookOpen size={15} />}
+              className="bg-white/10 hover:bg-white/20 text-white border-white/25 hover:border-white/40"
             >
               Course Studio
             </Button>
             <Button
-              variant="secondary"
+              variant="outline"
               size="md"
               onClick={() => setCurrentPage('principal-console')}
               icon={<GraduationCap size={15} />}
+              className="bg-white/10 hover:bg-white/20 text-white border-white/25 hover:border-white/40"
             >
               Principal Oversight
             </Button>
@@ -234,6 +246,7 @@ export const InstitutionAdminDashboard: React.FC = () => {
               isLoading={isLoading}
               onClick={loadOrganizationData}
               icon={<RefreshCw size={14} />}
+              className="bg-white text-[#07152E] dark:text-white hover:bg-orange-600 hover:text-white dark:hover:bg-orange-500 border-white dark:border-slate-500/70"
             >
               Refresh
             </Button>
@@ -241,36 +254,48 @@ export const InstitutionAdminDashboard: React.FC = () => {
         </motion.div>
 
         {/* Organization KPI Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
-          <StatCard
-            label="Organization Instructors"
-            value={overview?.totalTeachers ?? 0}
-            subtext="Scoped to this institution"
-            icon={<Users size={20} />}
-            color="teal"
-          />
-          <StatCard
-            label="Enrolled Students"
-            value={overview?.totalStudents ?? 0}
-            subtext="Active learners in org"
-            icon={<UserCheck size={20} />}
-            color="primary"
-          />
-          <StatCard
-            label="Courses Pending Review"
-            value={pendingCoursesCount}
-            subtext={`${coursesQueue.length} total org courses`}
-            icon={<BookOpen size={20} />}
-            color="indigo"
-          />
-          <StatCard
-            label="Exams Pending Approval"
-            value={pendingExamsCount}
-            subtext={`${examQueue.length} total org exams`}
-            icon={<ClipboardCheck size={20} />}
-            color="warning"
-          />
-        </div>
+        <StaggerRevealGroup className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6" staggerDelay={0.14}>
+          <StaggerRevealItem direction="left" distance={36} duration={1.25}>
+            <StatCard
+              className={floatingClass(0)}
+              label="Organization Instructors"
+              value={overview?.totalTeachers ?? 0}
+              subtext="Scoped to this institution"
+              icon={<Users size={20} />}
+              color="teal"
+            />
+          </StaggerRevealItem>
+          <StaggerRevealItem direction="right" distance={36} duration={1.25}>
+            <StatCard
+              className={floatingClass(1)}
+              label="Enrolled Students"
+              value={overview?.totalStudents ?? 0}
+              subtext="Active learners in org"
+              icon={<UserCheck size={20} />}
+              color="primary"
+            />
+          </StaggerRevealItem>
+          <StaggerRevealItem direction="left" distance={36} duration={1.25}>
+            <StatCard
+              className={floatingClass(2)}
+              label="Courses Pending Review"
+              value={pendingCoursesCount}
+              subtext={`${coursesQueue.length} total org courses`}
+              icon={<BookOpen size={20} />}
+              color="indigo"
+            />
+          </StaggerRevealItem>
+          <StaggerRevealItem direction="right" distance={36} duration={1.25}>
+            <StatCard
+              className={floatingClass(3)}
+              label="Exams Pending Approval"
+              value={pendingExamsCount}
+              subtext={`${examQueue.length} total org exams`}
+              icon={<ClipboardCheck size={20} />}
+              color="warning"
+            />
+          </StaggerRevealItem>
+        </StaggerRevealGroup>
 
         {/* Navigation Tabs */}
         <div className="flex gap-1 border-b border-slate-200 mb-6 overflow-x-auto whitespace-nowrap">

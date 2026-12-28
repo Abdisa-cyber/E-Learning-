@@ -1368,4 +1368,181 @@ export const api = {
       body: JSON.stringify({}),
     });
   },
+
+  // ============================================================================
+  // EDUSPHERE MARKETPLACE APIs (Categories, Learner, Instructor, Commerce, Admin)
+  // ============================================================================
+  async getCategories(): Promise<{ categories: any[]; total: number }> {
+    return request('/categories');
+  },
+  async getCategoryBySlug(slug: string): Promise<{ category: any }> {
+    return request(`/categories/${encodeURIComponent(slug)}`);
+  },
+  async submitCourseForReview(courseId: string): Promise<{ message: string; courseId: string; publicationStatus: string }> {
+    return request(`/courses/${encodeURIComponent(courseId)}/submit-review`, {
+      method: 'POST',
+      body: JSON.stringify({}),
+    });
+  },
+  async moderateCourse(
+    courseId: string,
+    payload: { action: 'APPROVE' | 'REJECT' | 'SUSPEND' | 'UNPUBLISH' | 'RESTORE'; remarks?: string }
+  ): Promise<{ message: string; courseId: string; publicationStatus: string; isPublished: boolean }> {
+    return request(`/courses/${encodeURIComponent(courseId)}/moderation`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    });
+  },
+  async getLearnerDashboard(): Promise<{
+    continueLearning: any[];
+    myCourses: any[];
+    upcomingLiveClasses: any[];
+    pendingAssessments: any[];
+    recentCertificates: ICertificate[];
+    recommendedCourses: ICourse[];
+    stats: {
+      enrolledCount: number;
+      completedCount: number;
+      inProgressCount: number;
+      averageProgress: number;
+      certificatesCount: number;
+      pendingAssessmentsCount: number;
+      upcomingLiveClassesCount: number;
+    };
+  }> {
+    return request('/learner/dashboard');
+  },
+  async applyAsInstructor(payload: {
+    headline: string;
+    bio: string;
+    expertise: string[];
+    qualifications?: string;
+    portfolioUrl?: string;
+  }): Promise<{ message: string; application: any }> {
+    return request('/instructor/apply', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+  async getInstructorApplication(): Promise<{ application: any | null }> {
+    return request('/instructor/application');
+  },
+  async getInstructorDashboard(): Promise<{
+    stats: {
+      totalCourses: number;
+      publishedCourses: number;
+      pendingCourses: number;
+      draftCourses: number;
+      totalLearners: number;
+      totalEnrollments: number;
+      averageRating: number;
+      upcomingLiveSessionsCount: number;
+    };
+    upcomingLiveSessions: any[];
+    recentActivity: any[];
+  }> {
+    return request('/instructor/dashboard');
+  },
+  async getInstructorCourses(): Promise<{ courses: ICourse[]; total: number }> {
+    return request('/instructor/courses');
+  },
+  async getCourseLearners(courseId: string): Promise<{ courseId: string; learners: any[]; total: number }> {
+    return request(`/instructor/courses/${encodeURIComponent(courseId)}/learners`);
+  },
+  async getMyOrders(): Promise<{ orders: any[]; total: number }> {
+    return request('/commerce/orders/my-orders');
+  },
+  async requestOrderRefund(orderId: string, reason: string): Promise<{ message: string; refund: any }> {
+    return request(`/commerce/orders/${encodeURIComponent(orderId)}/refund-request`, {
+      method: 'POST',
+      body: JSON.stringify({ reason }),
+    });
+  },
+  async getInstructorEarnings(): Promise<{
+    currency: string;
+    balance: {
+      grossSalesMinor: number;
+      platformFeesMinor: number;
+      refundsMinor: number;
+      pendingMinor: number;
+      availableMinor: number;
+      paidMinor: number;
+    };
+    entries: any[];
+  }> {
+    return request('/commerce/earnings');
+  },
+  async getInstructorPayouts(): Promise<{ payouts: any[]; total: number }> {
+    return request('/commerce/payouts');
+  },
+  async requestPayout(payload: {
+    amountMinor: number;
+    currency?: string;
+    method: 'MANUAL_BANK' | 'MOBILE_MONEY' | 'STRIPE_CONNECT';
+    destinationSummary: string;
+  }): Promise<{ message: string; payout: any }> {
+    return request('/commerce/payouts', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+  async getMarketplaceAdminOverview(): Promise<{ overview: any }> {
+    return request('/admin/overview');
+  },
+  async getAdminInstructorApplications(status?: string): Promise<{ applications: any[]; total: number }> {
+    const qs = status ? `?status=${encodeURIComponent(status)}` : '';
+    return request(`/admin/instructor-applications${qs}`);
+  },
+  async reviewAdminInstructorApplication(
+    id: string,
+    payload: { action: 'APPROVE' | 'REJECT'; reviewNotes?: string }
+  ): Promise<{ message: string; application: any }> {
+    return request(`/admin/instructor-applications/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    });
+  },
+  async getAdminModerationCourses(status?: string): Promise<{ courses: any[]; total: number }> {
+    const qs = status ? `?status=${encodeURIComponent(status)}` : '';
+    return request(`/admin/courses${qs}`);
+  },
+  async getAdminOrders(): Promise<{ orders: any[]; total: number }> {
+    return request('/admin/orders');
+  },
+  async getAdminRefunds(): Promise<{ refunds: any[]; total: number }> {
+    return request('/admin/refunds');
+  },
+  async reviewAdminRefund(
+    id: string,
+    payload: { action: 'APPROVE' | 'REJECT' | 'COMPLETE'; providerRefundId?: string }
+  ): Promise<{ message: string; refund: any }> {
+    return request(`/admin/refunds/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    });
+  },
+  async getAdminPayouts(): Promise<{ payouts: any[]; total: number }> {
+    return request('/admin/payouts');
+  },
+  async reviewAdminPayout(
+    id: string,
+    payload: { action: 'APPROVE' | 'PROCESSING' | 'PAID' | 'REJECT'; referenceId?: string; notes?: string }
+  ): Promise<{ message: string; payout: any }> {
+    return request(`/admin/payouts/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    });
+  },
+  async getAdminAuditLogs(): Promise<{ logs: IAuditLog[]; total: number }> {
+    return request('/admin/audit-logs');
+  },
+  async getAdminSettings(): Promise<{ settings: any[] }> {
+    return request('/admin/settings');
+  },
+  async updateAdminSetting(key: string, value: unknown): Promise<{ message: string; setting: any }> {
+    return request('/admin/settings', {
+      method: 'PATCH',
+      body: JSON.stringify({ key, value }),
+    });
+  },
 };

@@ -1,4 +1,8 @@
-export type UserRole = 
+export type MarketplaceRole = 'ADMIN' | 'INSTRUCTOR' | 'LEARNER';
+
+export type UserRole =
+  | 'ADMIN'
+  | 'LEARNER'
   | 'PLATFORM_ADMIN'
   | 'INSTITUTION_ADMIN'
   | 'INSTRUCTOR'
@@ -12,6 +16,8 @@ export interface IUser {
   avatarUrl?: string;
   bio?: string;
   activeRole: UserRole;
+  marketplaceRole?: MarketplaceRole;
+  roles?: MarketplaceRole[];
   authorizedRoles?: UserRole[];
   institutionId?: string | null;
   institutionalRole?: 'PRINCIPAL' | 'DEAN' | 'DEPARTMENT_HEAD' | 'REGISTRAR' | 'EXAMINER';

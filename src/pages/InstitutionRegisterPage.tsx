@@ -113,7 +113,7 @@ export const InstitutionRegisterPage: React.FC = () => {
     'w-full h-11 pl-10 pr-3.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 placeholder:text-slate-400';
 
   return (
-    <div className="flex flex-col md:flex-row min-h-screen bg-[#F6F5F1] text-slate-900">
+    <div className="flex flex-col md:flex-row min-h-screen bg-canvas text-slate-900 dark:text-slate-100 transition-colors">
       <Sidebar />
       <ToastViewport toast={toast} onDismiss={dismissToast} />
 
@@ -124,22 +124,25 @@ export const InstitutionRegisterPage: React.FC = () => {
           transition={{ duration: 0.24 }}
           className="max-w-3xl mx-auto"
         >
-          {/* Header */}
-          <div className="mb-7 p-6 sm:p-7 rounded-2xl border border-slate-200/90 border-l-4 border-l-blue-600 ring-1 ring-slate-900/[0.03] bg-white shadow-xs">
-            <div className="flex flex-wrap items-center gap-2.5 mb-2.5">
-              <span className="inline-flex items-center gap-1.5 bg-white border border-blue-200/80 text-slate-900 px-3 py-1 rounded-full text-xs font-bold shadow-xs">
-                <MinistryLogo size={14} />
-                <span>Ministry Accreditation Onboarding</span>
-              </span>
-              <span className="text-xs text-slate-500 font-semibold">Multi-Tenant Architecture</span>
-            </div>
+          {/* Animated Navy-Cyan Onboarding Header */}
+          <div className="relative overflow-hidden mb-7 p-6 sm:p-8 rounded-3xl border border-sky-400/20 hero-navy-animated text-white shadow-elevated">
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-grid-pattern-dark opacity-25" />
+            <div className="relative z-10">
+              <div className="flex flex-wrap items-center gap-2.5 mb-3">
+                <span className="inline-flex items-center gap-1.5 bg-white/10 border border-sky-300/30 text-sky-100 px-3 py-1 rounded-full text-xs font-bold backdrop-blur-sm">
+                  <MinistryLogo size={14} />
+                  <span>Ministry Accreditation Onboarding</span>
+                </span>
+                <span className="text-xs text-sky-200/80 font-semibold">Multi-Tenant Architecture</span>
+              </div>
 
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight m-0 mb-1.5">
-              Register Institutional Tenant
-            </h1>
-            <p className="text-slate-600 text-sm leading-relaxed m-0">
-              Onboard a university, college, high school, or TVET academy. Applications are submitted to the platform governance queue for official verification.
-            </p>
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight m-0 mb-1.5">
+                Register Institutional Tenant
+              </h1>
+              <p className="text-sky-100/85 text-sm leading-relaxed m-0">
+                Onboard a university, college, high school, or TVET academy. Applications are submitted to the platform governance queue for official verification.
+              </p>
+            </div>
           </div>
 
           {successMsg ? (

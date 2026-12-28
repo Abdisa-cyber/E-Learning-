@@ -5,7 +5,7 @@ import { api } from '../api';
 import { Sidebar } from '../components/Sidebar';
 import { IEnrollment } from '../types';
 import { cn } from '../lib/utils';
-import { EmptyState, Button, Badge, LoadingState, ErrorState } from '../components/ui';
+import { EmptyState, Button, Badge, LoadingState, ErrorState, Breadcrumb, ProgressBar, ScrollReveal, alternatingDirection } from '../components/ui';
 import { BookOpen, Play, Award, Compass, Search } from 'lucide-react';
 import { isDisallowedPrimaryCourse } from '../lib/courseScope';
 
@@ -67,34 +67,44 @@ export const MyCoursesPage: React.FC = () => {
     : baseList;
 
   return (
-    <div className="flex flex-col md:flex-row min-h-screen bg-[#F6F5F1] text-slate-900">
+    <div className="flex flex-col md:flex-row min-h-screen bg-canvas text-slate-900 dark:text-slate-100 transition-colors">
       <Sidebar />
 
       <main className="flex-1 min-w-0 px-4 py-6 sm:px-6 lg:px-8 max-w-[1440px]">
-        {/* Page Header */}
+        <Breadcrumb
+          className="mb-4"
+          items={[
+            { label: 'Home', onClick: () => setCurrentPage('landing') },
+            { label: 'Dashboard', onClick: () => setCurrentPage('learner-dashboard') },
+            { label: 'My Courses' },
+          ]}
+        />
+        {/* Animated Navy-Cyan Page Header */}
         <motion.div
           initial={false}
           animate={{ opacity: 1, y: 0 }}
-          className="flex flex-wrap justify-between items-center gap-4 mb-6 p-6 sm:p-7 rounded-2xl border border-slate-200/90 border-l-4 border-l-blue-600 ring-1 ring-slate-900/[0.03] bg-white shadow-xs"
+          className="relative overflow-hidden flex flex-wrap justify-between items-center gap-4 mb-6 p-6 sm:p-8 rounded-3xl border border-sky-400/20 hero-navy-animated text-white shadow-elevated"
         >
-          <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200/70 text-blue-700 text-xs font-bold uppercase tracking-wider mb-2">
-              <BookOpen size={13} />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-grid-pattern-dark opacity-25" />
+          <div className="relative z-10">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-sky-300/30 text-sky-100 text-xs font-bold uppercase tracking-wider mb-2.5">
+              <BookOpen size={13} className="text-cyan-300" />
               <span>Learning Portfolio</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight m-0">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight m-0">
               My Enrollments &amp; Learning Path
             </h1>
-            <p className="text-slate-600 text-sm mt-1 m-0">
+            <p className="text-sky-100/85 text-sm mt-1 m-0">
               Track courseware progress, resume active lessons, and view earned verifiable certificates.
             </p>
           </div>
 
           <Button
-            variant="secondary"
+            variant="outline"
             size="md"
             onClick={() => setCurrentPage('landing')}
             icon={<Compass size={15} />}
+            className="relative z-10 bg-white/10 hover:bg-white/20 text-white border-white/25 hover:border-white/40"
           >
             Explore Catalog
           </Button>
@@ -180,16 +190,16 @@ export const MyCoursesPage: React.FC = () => {
               actionIcon={<Compass size={15} />}
             />
           ) : (
-            filteredList.map((enr) => {
+            filteredList.map((enr, idx) => {
               const course = enr.course;
               if (!course) return null;
               const isCompleted = enr.status === 'COMPLETED' || enr.progressPercentage === 100;
               const pct = Math.min(100, Math.max(0, enr.progressPercentage || 0));
 
               return (
+                <ScrollReveal key={enr.id} direction={alternatingDirection(idx)} distance={38} duration={1.3} delay={Math.min(idx * 0.12, 0.36)}>
                 <div
-                  key={enr.id}
-                  className="bg-white border border-slate-200/90 hover:border-blue-300/80 hover:shadow-elevated rounded-2xl px-5 py-4 flex flex-wrap items-center gap-4 shadow-soft transition-all"
+                  className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl px-5 py-4 flex flex-wrap items-center gap-4 shadow-soft card-hover-lift"
                 >
                   {/* Course Thumbnail */}
                   {course.thumbnailUrl && (
@@ -218,19 +228,13 @@ export const MyCoursesPage: React.FC = () => {
                     </h3>
 
                     <div className="max-w-sm">
-                      <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
-                        <span>Progress</span>
-                        <span>{pct}%</span>
-                      </div>
-                      <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                        <div
-                          style={{ width: `${pct}%` }}
-                          className={cn(
-                            'h-full rounded-full transition-all duration-300',
-                            isCompleted ? 'bg-emerald-500' : 'bg-blue-600'
-                          )}
-                        />
-                      </div>
+                      <ProgressBar
+                        value={pct}
+                        label="Progress"
+                        showPercentage
+                        tone={isCompleted ? 'success' : 'cyan'}
+                        size="xs"
+                      />
                     </div>
                   </div>
 
@@ -266,6 +270,7 @@ export const MyCoursesPage: React.FC = () => {
                     )}
                   </div>
                 </div>
+                </ScrollReveal>
               );
             })
           )}

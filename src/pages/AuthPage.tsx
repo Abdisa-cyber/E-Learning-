@@ -4,6 +4,7 @@ import { useApp } from '../context/AppContext';
 import { api } from '../api';
 import { Logo } from '../components/Logo';
 import { MinistryLogo } from '../components/MinistryLogo';
+import { ThemeToggle } from '../components/ThemeToggle';
 import {
   GraduationCap,
   Lock,
@@ -22,7 +23,7 @@ import {
   BookOpen,
 } from 'lucide-react';
 import { UserRole } from '../types';
-import { Button, Input, Select } from '../components/ui';
+import { Button, Input, Select, AuroraBackground, TextReveal, FadeUpText } from '../components/ui';
 
 interface AuthPageProps {
   initialMode?: 'signin' | 'signup';
@@ -189,13 +190,14 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode = 'signin' }) =>
   };
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-white">
-      {/* Left National Branded Storytelling Panel (below form on mobile so Sign In/Register is immediately visible) */}
+    <div className="min-h-screen flex flex-col lg:flex-row bg-canvas">
+      {/* Left National Branded Storytelling Panel with Animated Aurora Mesh */}
       <aside
-        className="order-2 lg:order-1 relative overflow-hidden w-full lg:w-[480px] xl:w-[530px] bg-mesh-dark text-white p-8 sm:p-12 lg:p-14 flex flex-col justify-between border-t lg:border-t-0 lg:border-r border-slate-800/80 flex-shrink-0"
+        className="order-2 lg:order-1 relative overflow-hidden w-full lg:w-[480px] xl:w-[530px] bg-[#07152e] text-white border-t lg:border-t-0 lg:border-r border-slate-800/80 flex-shrink-0"
         aria-label="Platform credentials and institutional identity"
       >
-        <div aria-hidden="true" className="absolute inset-0 bg-grid-pattern-dark opacity-45 pointer-events-none" />
+        <AuroraBackground variant="dark" className="h-full">
+        <div className="p-8 sm:p-12 lg:p-14 h-full flex flex-col justify-between min-h-full">
 
         {/* Top: Ministry & Brand Navigation */}
         <div className="relative z-10">
@@ -226,13 +228,17 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode = 'signin' }) =>
           </div>
 
           <h1 className="text-3xl sm:text-4xl font-extrabold text-white leading-tight tracking-tight mb-4">
-            {t.heroTitle}{' '}
-            <span className="font-serif italic font-bold text-blue-400">{t.heroHighlight}</span>
+            <TextReveal as="span" immediate text={t.heroTitle} stagger={0.07} duration={0.95} />{' '}
+            <span className="font-serif italic font-bold bg-gradient-to-r from-sky-200 via-cyan-200 to-white bg-clip-text text-transparent">
+              {t.heroHighlight}
+            </span>
           </h1>
 
-          <p className="text-sm sm:text-base text-slate-300 leading-relaxed mb-8">
-            {t.heroSubtitle}
-          </p>
+          <FadeUpText immediate delay={0.35} duration={0.9}>
+            <p className="text-sm sm:text-base text-sky-100/85 leading-relaxed mb-8">
+              {t.heroSubtitle}
+            </p>
+          </FadeUpText>
 
           <div className="flex flex-col gap-3.5 text-sm text-slate-300 bg-white/[0.04] border border-white/10 rounded-2xl p-5 backdrop-blur-sm">
             <div className="flex items-center gap-3">
@@ -259,21 +265,26 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode = 'signin' }) =>
         </div>
 
         {/* Bottom: Guarantee */}
-        <div className="relative z-10 pt-6 border-t border-white/10 flex items-center gap-2.5 text-xs text-slate-400">
-          <ShieldCheck size={16} className="text-blue-400 flex-shrink-0" />
+        <div className="relative z-10 pt-6 border-t border-white/10 flex items-center gap-2.5 text-xs text-slate-300/90">
+          <ShieldCheck size={16} className="text-sky-300 flex-shrink-0" />
           <span className="line-clamp-2">{t.footerAccreditation}</span>
         </div>
+        </div>
+        </AuroraBackground>
       </aside>
 
       {/* Right Form Panel */}
       <main
         aria-label="Authentication form"
-        className="order-1 lg:order-2 relative flex-1 flex flex-col justify-center items-center p-5 sm:p-10 lg:p-12 bg-[#FAF9F6] lg:min-h-screen"
+        className="order-1 lg:order-2 relative flex-1 flex flex-col justify-center items-center p-5 sm:p-10 lg:p-12 bg-[#FAF9F6] dark:bg-[#071122] lg:min-h-screen"
         tabIndex={-1}
       >
+        <div className="absolute top-4 right-4 sm:top-6 sm:right-6 z-20">
+          <ThemeToggle variant="pill" />
+        </div>
         <div aria-hidden="true" className="absolute inset-0 bg-grid-pattern opacity-35 pointer-events-none" />
         <div
-          className="relative z-10 w-full max-w-[490px] bg-white border border-stone-200/95 ring-1 ring-slate-900/[0.04] rounded-2xl shadow-[0_24px_56px_-16px_rgba(15,23,42,0.12)] p-6 sm:p-9"
+          className="relative z-10 w-full max-w-[490px] bg-white dark:bg-slate-900 border border-stone-200/95 dark:border-slate-800 ring-1 ring-slate-900/[0.04] dark:ring-white/[0.05] rounded-2xl shadow-[0_24px_56px_-16px_rgba(15,23,42,0.12)] dark:shadow-[0_24px_64px_-16px_rgba(0,0,0,0.6)] p-6 sm:p-9 mt-10 sm:mt-0"
         >
           {/* Header Tagline */}
           <div className="mb-5">
@@ -323,13 +334,13 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode = 'signin' }) =>
                   setErrorMsg('');
                   setSuccessMsg('');
                 }}
-                className={`relative flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-sm font-bold transition-colors duration-150 outline-none cursor-pointer ${
+                className={`relative flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-sm font-bold transition-colors duration-200 outline-none cursor-pointer ${
                   mode === 'signin'
-                    ? 'bg-white text-slate-950 shadow-xs border border-slate-200/70'
-                    : 'text-slate-600 hover:text-slate-900 border border-transparent'
+                    ? 'bg-white dark:bg-slate-900 text-orange-600 dark:text-orange-400 shadow-xs border border-orange-300/70 dark:border-orange-400/50'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-orange-600 dark:hover:text-orange-400 border border-transparent'
                 }`}
               >
-                <LogIn size={16} className={`relative z-10 ${mode === 'signin' ? 'text-blue-600' : 'text-slate-500'}`} />
+                <LogIn size={16} className={`relative z-10 ${mode === 'signin' ? 'text-orange-500 dark:text-orange-400' : 'text-slate-500 dark:text-slate-400'}`} />
                 <span className="relative z-10">{t.signIn}</span>
               </button>
 
@@ -342,13 +353,13 @@ export const AuthPage: React.FC<AuthPageProps> = ({ initialMode = 'signin' }) =>
                   setErrorMsg('');
                   setSuccessMsg('');
                 }}
-                className={`relative flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-sm font-bold transition-colors duration-150 outline-none cursor-pointer ${
+                className={`relative flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-sm font-bold transition-colors duration-200 outline-none cursor-pointer ${
                   mode === 'signup'
-                    ? 'bg-white text-slate-950 shadow-xs border border-slate-200/70'
-                    : 'text-slate-600 hover:text-slate-900 border border-transparent'
+                    ? 'bg-white dark:bg-slate-900 text-orange-600 dark:text-orange-400 shadow-xs border border-orange-300/70 dark:border-orange-400/50'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-orange-600 dark:hover:text-orange-400 border border-transparent'
                 }`}
               >
-                <UserPlus size={16} className={`relative z-10 ${mode === 'signup' ? 'text-blue-600' : 'text-slate-500'}`} />
+                <UserPlus size={16} className={`relative z-10 ${mode === 'signup' ? 'text-orange-500 dark:text-orange-400' : 'text-slate-500 dark:text-slate-400'}`} />
                 <span className="relative z-10">{t.signUp}</span>
               </button>
             </div>

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useApp } from '../context/AppContext';
 import { NotificationBell } from './NotificationBell';
+import { ThemeToggle } from './ThemeToggle';
 import { Logo } from './Logo';
 import { MinistryLogo } from './MinistryLogo';
 import { cn } from '../lib/utils';
@@ -19,8 +20,9 @@ import {
   BookOpen,
   Sparkles,
   ArrowRight,
-  Award,
-  Search
+  Search,
+  Info,
+  Mail,
 } from 'lucide-react';
 import { openCommandPalette } from './CommandPalette';
 import { LanguageCode } from '../i18n';
@@ -31,7 +33,6 @@ export const Header: React.FC = () => {
     setCurrentPage,
     currentUser,
     logoutUser,
-    openVerification,
     sidebarOpen,
     toggleSidebar,
     language,
@@ -42,9 +43,11 @@ export const Header: React.FC = () => {
   } = useApp();
 
   const [langMenuOpen, setLangMenuOpen] = useState(false);
+  const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [tenantLogoError, setTenantLogoError] = useState(false);
   const langMenuRef = useRef<HTMLDivElement | null>(null);
+  const moreMenuRef = useRef<HTMLDivElement | null>(null);
   const mobileMenuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -74,6 +77,30 @@ export const Header: React.FC = () => {
       document.removeEventListener('keydown', handleEscape);
     };
   }, [langMenuOpen]);
+
+  useEffect(() => {
+    if (!moreMenuOpen) return;
+
+    const handleClickOutside = (event: MouseEvent) => {
+      if (moreMenuRef.current && !moreMenuRef.current.contains(event.target as Node)) {
+        setMoreMenuOpen(false);
+      }
+    };
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMoreMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleEscape);
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [moreMenuOpen]);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -134,19 +161,24 @@ export const Header: React.FC = () => {
       },
     },
     { key: 'institutions', label: t.institutions, icon: Building2, isActive: currentPage === 'institution-register', action: () => setCurrentPage('institution-register') },
-    { key: 'verify', label: t.getCertificate || 'Get Certificate', icon: Award, isActive: currentPage === 'certificate-verify', action: () => openVerification('') },
+    { key: 'about', label: 'About', icon: Info, isActive: currentPage === 'about', action: () => setCurrentPage('about') },
+    { key: 'contact', label: 'Contact', icon: Mail, isActive: currentPage === 'contact', action: () => setCurrentPage('contact') },
   ];
 
   const navItemClass = (isActive: boolean) =>
     cn(
-      'relative inline-flex items-center gap-1.5 px-3 lg:px-3.5 py-2 text-xs lg:text-sm transition-all duration-150 cursor-pointer whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-blue-600/30 rounded-lg',
+      'relative inline-flex items-center gap-1.5 px-3 2xl:px-3.5 py-2 font-sans text-[14px] xl:text-[14.5px] font-semibold tracking-[-0.01em] leading-none transition-all duration-200 cursor-pointer whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-orange-500/50 rounded-lg',
       isActive
-        ? 'font-bold text-slate-950 bg-stone-200/60 after:absolute after:bottom-0 after:inset-x-3 after:h-[2px] after:bg-blue-700 after:rounded-full'
-        : 'font-semibold text-slate-600 bg-transparent hover:bg-stone-200/40 hover:text-slate-950'
+        ? 'text-orange-600 dark:text-orange-400 bg-orange-50/90 dark:bg-orange-500/15 after:absolute after:bottom-0 after:inset-x-3 after:h-[2.5px] after:bg-orange-500 dark:after:bg-orange-400 after:rounded-full'
+        : 'text-slate-700 dark:text-slate-200 bg-transparent hover:bg-orange-50/80 dark:hover:bg-orange-500/15 hover:text-orange-600 dark:hover:text-orange-400'
     );
 
+  const primaryNavItems = navItems.slice(0, 3);
+  const secondaryNavItems = navItems.slice(3);
+  const isSecondaryActive = secondaryNavItems.some((item) => item.isActive);
+
   return (
-    <header className="sticky top-0 z-[100] bg-[#FAF9F6]/95 backdrop-blur-md border-b border-stone-200/90 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+    <header className="sticky top-0 z-[100] bg-white/95 dark:bg-[#07152E]/95 backdrop-blur-md border-b border-slate-200/90 dark:border-slate-800/90 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-colors duration-200">
       <a
         href="#main-content"
         className="skip-link"
@@ -162,7 +194,7 @@ export const Header: React.FC = () => {
       </a>
 
       {/* Top Tier: Official Ministry Endorsement & Accessibility Bar */}
-      <div className="bg-[#090E1A] text-slate-300 text-[11px] px-4 sm:px-6 py-1.5 border-b border-slate-800/80">
+      <div className="bg-[#07152E] text-slate-300 text-[11px] px-4 sm:px-6 py-1.5 border-b border-slate-800/90">
         <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2 sm:gap-3">
           {/* Official Ministry Endorsement & Dynamic Seal */}
           <div className="flex items-center gap-2.5">
@@ -225,10 +257,10 @@ export const Header: React.FC = () => {
                           setLangMenuOpen(false);
                         }}
                         className={cn(
-                          'w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs transition-colors cursor-pointer',
+                          'w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs transition-colors duration-200 cursor-pointer',
                           language === l.code
-                            ? 'bg-blue-600 text-white font-bold'
-                            : 'text-slate-100 hover:bg-slate-700/70 font-medium',
+                            ? 'bg-orange-500 text-white font-bold'
+                            : 'text-slate-100 hover:bg-orange-500/20 hover:text-orange-300 font-medium',
                           isRTL ? 'text-right' : 'text-left'
                         )}
                       >
@@ -245,28 +277,28 @@ export const Header: React.FC = () => {
       </div>
 
       {/* Main Navigation Tier */}
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+      <div className="max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-3 lg:gap-4 min-w-0">
         {/* Brand Logo & Title */}
         <button
           type="button"
           aria-label="Go to the home page"
           onClick={() => setCurrentPage('landing')}
-          className="group flex items-center gap-3 bg-transparent border-0 p-0 cursor-pointer text-left shrink-0 outline-none"
+          className="group flex items-center gap-2.5 bg-transparent border-0 p-0 cursor-pointer text-left shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-orange-500/50 rounded-xl min-w-0"
         >
           {activeTenant?.branding?.logoUrl && !tenantLogoError ? (
             <img
               src={activeTenant.branding.logoUrl}
               alt={`${activeTenant.name} logo`}
               onError={() => setTenantLogoError(true)}
-              className="w-10 h-10 rounded-xl object-contain border border-slate-200 bg-white p-0.5 shadow-xs"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl object-contain border border-slate-200 dark:border-slate-700 bg-white p-0.5 shadow-xs shrink-0"
             />
           ) : (
-            <Logo size={42} className="transition-transform duration-200 group-hover:scale-105" />
+            <Logo size={38} className="transition-transform duration-200 group-hover:scale-105 shrink-0" />
           )}
-          <div>
-            <div className="text-slate-950 font-extrabold text-xl sm:text-2xl tracking-tight leading-none flex items-center gap-1.5">
+          <div className="min-w-0">
+            <div className="text-slate-950 dark:text-white font-extrabold text-lg sm:text-xl lg:text-[1.3rem] tracking-tight leading-none flex items-center gap-1 truncate max-w-[150px] sm:max-w-[200px] lg:max-w-[180px] 2xl:max-w-none transition-colors duration-200 group-hover:text-orange-600 dark:group-hover:text-orange-400">
               {activeTenant ? (
-                <span style={{ color: activeTenant.branding?.primaryColor || undefined }}>
+                <span style={{ color: activeTenant.branding?.primaryColor || undefined }} className="truncate">
                   {activeTenant.name}
                 </span>
               ) : (
@@ -276,65 +308,131 @@ export const Header: React.FC = () => {
                 </>
               )}
             </div>
-            <div className="text-[10px] sm:text-[11px] text-slate-500 font-semibold uppercase tracking-wider mt-0.5 truncate max-w-[260px]">
+            <div className="hidden 2xl:block text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider mt-0.5 truncate max-w-[220px]">
               {activeTenant?.branding?.portalTagline || 'Unified Multi-Tenant Platform'}
             </div>
           </div>
         </button>
 
-        {/* Desktop Navigation Links & Action Buttons */}
-        <div className="hidden md:flex items-center gap-3 lg:gap-6">
-          <nav aria-label="Main navigation" className="flex items-center gap-1 lg:gap-1.5">
-            {navItems.map(({ key, label, icon: Icon, isActive, action }) => (
+        {/* Desktop Navigation Links & Action Buttons (flexible container prevents overflow at all desktop widths) */}
+        <div className="hidden lg:flex flex-1 items-center justify-end gap-2 xl:gap-3 min-w-0">
+          <nav aria-label="Main navigation" className="flex items-center gap-0.5 xl:gap-1 min-w-0">
+            {/* Primary links always visible on desktop */}
+            {primaryNavItems.map(({ key, label, icon: Icon, isActive, action }) => (
               <button
                 key={key}
                 type="button"
                 aria-current={isActive ? 'page' : undefined}
                 onClick={action}
-                className={
-                  key === 'verify'
-                    ? cn(
-                        'inline-flex items-center gap-1.5 px-3 lg:px-3.5 py-1.5 rounded-full text-xs lg:text-sm transition-all duration-150 cursor-pointer border whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-blue-600/30',
-                        isActive
-                          ? 'font-bold text-blue-800 bg-blue-50 border-blue-200 shadow-xs'
-                          : 'font-semibold text-slate-700 bg-white border-stone-200 hover:border-stone-300 hover:bg-stone-50 shadow-xs'
-                      )
-                    : navItemClass(isActive)
-                }
+                className={cn(navItemClass(isActive), 'shrink-0')}
               >
-                <Icon size={15} className={key === 'verify' ? 'text-blue-700' : undefined} />
+                <Icon size={14} className="shrink-0" />
                 <span>{label}</span>
               </button>
             ))}
+
+            {/* Secondary links shown directly at xl+ (1280px+) */}
+            <div className="hidden xl:flex items-center gap-1.5 min-w-0">
+              {secondaryNavItems.map(({ key, label, icon: Icon, isActive, action }) => (
+                <button
+                  key={key}
+                  type="button"
+                  aria-current={isActive ? 'page' : undefined}
+                  onClick={action}
+                  className={cn(navItemClass(isActive), 'shrink-0')}
+                >
+                  <Icon size={15} className="shrink-0 transition-colors duration-200" />
+                  <span>{label}</span>
+                </button>
+              ))}
+            </div>
+
+            {/* "More" dropdown for compact desktop widths (1024px–1279px) so links stay accessible without overflowing */}
+            <div ref={moreMenuRef} className="relative xl:hidden shrink-0">
+              <button
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded={moreMenuOpen}
+                onClick={() => setMoreMenuOpen((prev) => !prev)}
+                className={cn(
+                  navItemClass(isSecondaryActive || moreMenuOpen),
+                  'shrink-0'
+                )}
+              >
+                <span>More</span>
+                <ChevronDown size={14} className={cn('transition-transform duration-200', moreMenuOpen && 'rotate-180')} />
+              </button>
+
+              <AnimatePresence>
+                {moreMenuOpen && (
+                  <motion.div
+                    role="menu"
+                    aria-label="More navigation links"
+                    initial={{ opacity: 0, y: -6, scale: 0.97 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -4, scale: 0.97 }}
+                    transition={{ duration: 0.16 }}
+                    className={cn(
+                      'absolute top-full mt-2 min-w-[200px] rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl p-1.5 z-[200]',
+                      isRTL ? 'left-0' : 'right-0'
+                    )}
+                  >
+                    {secondaryNavItems.map(({ key, label, icon: Icon, isActive, action }) => (
+                      <button
+                        key={`more-${key}`}
+                        type="button"
+                        role="menuitem"
+                        aria-current={isActive ? 'page' : undefined}
+                        onClick={() => {
+                          action();
+                          setMoreMenuOpen(false);
+                        }}
+                        className={cn(
+                          'w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 cursor-pointer border-0 text-left outline-none focus-visible:ring-2 focus-visible:ring-orange-500/50',
+                          isActive
+                            ? 'bg-orange-50 dark:bg-orange-500/15 text-orange-600 dark:text-orange-400 font-bold'
+                            : 'bg-transparent text-slate-700 dark:text-slate-200 hover:bg-orange-50/80 dark:hover:bg-orange-500/15 hover:text-orange-600 dark:hover:text-orange-400'
+                        )}
+                      >
+                        <Icon size={15} className="shrink-0" />
+                        <span>{label}</span>
+                      </button>
+                    ))}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           </nav>
 
           {/* Authentication & Quick Jump Action Zone */}
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-1.5 xl:gap-2 shrink-0">
             <button
               type="button"
               onClick={openCommandPalette}
               aria-label="Open quick search palette"
-              className="hidden lg:inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white hover:bg-stone-50 border border-stone-200/90 hover:border-stone-300 text-slate-500 hover:text-slate-800 text-xs font-medium shadow-xs transition-all cursor-pointer"
+              title="Quick Jump (Ctrl/⌘ + K)"
+              className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/90 hover:bg-orange-50/80 dark:hover:bg-orange-500/15 border border-slate-200/90 dark:border-slate-700 hover:border-orange-400/70 dark:hover:border-orange-400/60 text-slate-600 dark:text-slate-200 hover:text-orange-600 dark:hover:text-orange-400 text-xs font-medium shadow-xs transition-all duration-200 cursor-pointer shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-orange-500/50"
             >
-              <Search size={13} className="text-slate-400" />
-              <span>Quick Jump</span>
-              <kbd className="px-1.5 py-0.5 text-[10px] font-mono font-bold bg-stone-100 text-slate-500 border border-stone-200 rounded">
+              <Search size={14} className="shrink-0" />
+              <span className="hidden 2xl:inline">Quick Jump</span>
+              <kbd className="hidden 2xl:inline px-1.5 py-0.5 text-[10px] font-mono font-bold bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-300 border border-slate-200 dark:border-slate-700 rounded">
                 ⌘K
               </kbd>
             </button>
+            <ThemeToggle variant="icon" />
             {currentUser ? (
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-1.5 xl:gap-2 shrink-0">
                 <NotificationBell />
                 {/* User Info Chip */}
-                <div className="hidden xl:flex items-center gap-2.5 bg-slate-50 border border-slate-200/90 pl-1.5 pr-3.5 py-1 rounded-full">
-                  <div className="w-7 h-7 rounded-full bg-slate-900 text-white flex items-center justify-center text-xs font-bold">
+                <div className="hidden 2xl:flex items-center gap-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200/90 dark:border-slate-700 pl-1.5 pr-3.5 py-1 rounded-full shrink-0">
+                  <div className="w-7 h-7 rounded-full bg-slate-900 dark:bg-orange-500 text-white flex items-center justify-center text-xs font-bold">
                     {(currentUser.fullName || 'U').charAt(0)}
                   </div>
                   <div className={isRTL ? 'text-right' : 'text-left'}>
-                    <div className="font-bold text-xs text-slate-900 leading-tight max-w-[140px] truncate">
+                    <div className="font-bold text-xs text-slate-900 dark:text-white leading-tight max-w-[125px] truncate">
                       {currentUser.fullName}
                     </div>
-                    <div className="text-[10px] text-blue-700 font-semibold tracking-wide">
+                    <div className="text-[10px] text-orange-600 dark:text-orange-400 font-semibold tracking-wide">
                       {currentUser.activeRole.replace('_', ' ')}
                     </div>
                   </div>
@@ -353,16 +451,16 @@ export const Header: React.FC = () => {
                       setCurrentPage('learner-dashboard');
                     }
                   }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs lg:text-sm font-semibold shadow-[0_1px_2px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.18)] transition-all cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-3 xl:px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-orange-600 dark:bg-blue-600 dark:hover:bg-orange-500 text-white text-[13px] xl:text-sm font-semibold shadow-[0_1px_2px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.18)] transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-orange-500/60"
                 >
-                  <LayoutDashboard size={15} />
+                  <LayoutDashboard size={14} className="shrink-0" />
                   <span>
                     {currentUser.activeRole === 'INSTRUCTOR'
                       ? 'Teacher Studio'
                       : currentUser.activeRole === 'PLATFORM_ADMIN'
                         ? 'Super Admin'
                         : currentUser.activeRole === 'INSTITUTION_ADMIN'
-                          ? 'Institution Admin'
+                          ? 'Org Admin'
                           : t.myDashboard}
                   </span>
                 </button>
@@ -371,43 +469,45 @@ export const Header: React.FC = () => {
                   type="button"
                   onClick={logoutUser}
                   title={t.logout}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs lg:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap shadow-xs"
+                  aria-label={t.logout}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/90 hover:bg-orange-50 dark:hover:bg-orange-500/15 hover:border-orange-400/70 dark:hover:border-orange-400/60 text-slate-700 dark:text-slate-200 hover:text-orange-600 dark:hover:text-orange-400 text-[13px] xl:text-sm font-semibold transition-all duration-200 cursor-pointer whitespace-nowrap shadow-xs shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-orange-500/50"
                 >
-                  <LogOut size={15} />
-                  <span className="hidden lg:inline">{t.logout}</span>
+                  <LogOut size={14} className="shrink-0" />
+                  <span className="hidden 2xl:inline">{t.logout}</span>
                 </button>
               </div>
             ) : (
-              <div className="flex items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setCurrentPage('login')}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 text-slate-800 text-sm font-semibold transition-all cursor-pointer whitespace-nowrap shadow-xs"
-                >
-                  <LogIn size={15} />
-                  <span>{t.signIn}</span>
-                </button>
+              <div className="flex items-center gap-1.5 xl:gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setCurrentPage('login')}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/90 hover:bg-orange-50 dark:hover:bg-orange-500/15 hover:border-orange-400 dark:hover:border-orange-400/70 text-slate-800 dark:text-slate-100 hover:text-orange-600 dark:hover:text-orange-400 font-sans text-[14px] font-semibold tracking-[-0.01em] transition-all duration-200 cursor-pointer whitespace-nowrap shadow-xs shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-orange-500/50"
+                  >
+                    <LogIn size={14} className="shrink-0" />
+                    <span>{t.signIn}</span>
+                  </button>
 
-                <button
-                  type="button"
-                  onClick={() => setCurrentPage('register')}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-[0_1px_2px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.18)] transition-all cursor-pointer whitespace-nowrap"
-                >
-                  <span>Sign Up</span>
-                  <ArrowRight size={15} />
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => setCurrentPage('register')}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-orange-600 dark:bg-blue-600 dark:hover:bg-orange-500 text-white font-sans text-[14px] font-semibold tracking-[-0.01em] shadow-[0_1px_2px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.18)] transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-orange-500/60"
+                  >
+                    <span>Sign Up</span>
+                    <ArrowRight size={14} className="shrink-0" />
+                  </button>
               </div>
             )}
           </div>
         </div>
 
-        {/* Mobile Action Controls */}
-        <div className="flex md:hidden items-center gap-2">
+        {/* Tablet & Mobile Action Controls */}
+        <div className="flex lg:hidden items-center gap-1.5 sm:gap-2 shrink-0">
+          <ThemeToggle variant="icon" />
           <button
             type="button"
             onClick={openCommandPalette}
             aria-label="Open quick search"
-            className="p-2 rounded-lg text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer inline-flex items-center justify-center"
+            className="p-2 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer inline-flex items-center justify-center"
           >
             <Search size={19} />
           </button>
@@ -416,10 +516,10 @@ export const Header: React.FC = () => {
               type="button"
               onClick={toggleSidebar}
               aria-label="Toggle workspace sidebar"
-              className="inline-flex items-center gap-1.5 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-lg px-3 py-2 shadow-xs transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-lg px-2.5 sm:px-3 py-2 shadow-xs transition-colors cursor-pointer"
             >
               <Menu size={16} />
-              <span>Workspace</span>
+              <span className="hidden sm:inline">Workspace</span>
             </button>
           )}
 
@@ -429,14 +529,14 @@ export const Header: React.FC = () => {
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-navigation-menu"
-            className="p-2 rounded-lg text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer inline-flex items-center justify-center"
+            className="p-2 rounded-lg text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer inline-flex items-center justify-center"
           >
             {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Drawer Navigation Menu */}
+      {/* Mobile & Tablet Drawer Navigation Menu */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
@@ -448,7 +548,7 @@ export const Header: React.FC = () => {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.18 }}
-            className="md:hidden border-t border-slate-200 bg-white px-4 py-4 shadow-xl flex flex-col gap-2.5 overflow-hidden"
+            className="lg:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-4 shadow-xl flex flex-col gap-2.5 overflow-hidden"
           >
             {isDashboardPage && (
               <button
@@ -472,20 +572,20 @@ export const Header: React.FC = () => {
                   action();
                   setMobileMenuOpen(false);
                 }}
-                className="w-full flex items-center justify-start gap-2.5 px-4 py-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 font-semibold text-base transition-colors cursor-pointer"
+                className="w-full flex items-center justify-start gap-2.5 px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-orange-50 dark:hover:bg-orange-500/15 hover:border-orange-400/70 text-slate-800 dark:text-slate-100 hover:text-orange-600 dark:hover:text-orange-400 font-semibold text-base transition-colors duration-200 cursor-pointer"
               >
-                <Icon size={18} className={key === 'verify' ? 'text-blue-700' : 'text-slate-600'} />
+                <Icon size={18} className="text-slate-600 dark:text-slate-300" />
                 <span>{label}</span>
               </button>
             ))}
 
-            <div className="h-px bg-slate-200 my-1" />
+            <div className="h-px bg-slate-200 dark:bg-slate-700 my-1" />
 
             {currentUser ? (
               <div className="flex flex-col gap-2.5">
-                <div className="px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl">
-                  <div className="font-extrabold text-sm text-slate-900">{currentUser.fullName}</div>
-                  <div className="text-xs text-blue-700 font-bold">{currentUser.activeRole}</div>
+                <div className="px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl">
+                  <div className="font-extrabold text-sm text-slate-900 dark:text-white">{currentUser.fullName}</div>
+                  <div className="text-xs text-orange-600 dark:text-orange-400 font-bold">{currentUser.activeRole}</div>
                 </div>
                 <button
                   type="button"
@@ -501,7 +601,7 @@ export const Header: React.FC = () => {
                     }
                     setMobileMenuOpen(false);
                   }}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold text-sm shadow-sm cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-orange-600 hover:to-orange-500 text-white font-bold text-sm shadow-sm cursor-pointer transition-all duration-200"
                 >
                   <LayoutDashboard size={18} />
                   <span>
@@ -520,7 +620,7 @@ export const Header: React.FC = () => {
                     logoutUser();
                     setMobileMenuOpen(false);
                   }}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl border border-slate-200 bg-white text-slate-700 font-semibold text-sm cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-orange-50 dark:hover:bg-orange-500/15 hover:text-orange-600 dark:hover:text-orange-400 text-slate-700 dark:text-slate-100 font-semibold text-sm cursor-pointer transition-colors duration-200"
                 >
                   <LogOut size={18} />
                   <span>{t.logout}</span>
@@ -534,7 +634,7 @@ export const Header: React.FC = () => {
                     setCurrentPage('login');
                     setMobileMenuOpen(false);
                   }}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl border border-slate-200 bg-white text-slate-800 font-semibold text-base cursor-pointer shadow-xs"
+                  className="w-full flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-orange-50 dark:hover:bg-orange-500/15 hover:border-orange-400/70 text-slate-800 dark:text-slate-100 hover:text-orange-600 dark:hover:text-orange-400 font-semibold text-base cursor-pointer shadow-xs transition-colors duration-200"
                 >
                   <LogIn size={18} />
                   <span>{t.signIn}</span>
@@ -545,7 +645,7 @@ export const Header: React.FC = () => {
                     setCurrentPage('register');
                     setMobileMenuOpen(false);
                   }}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold text-base shadow-sm cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-orange-600 hover:to-orange-500 text-white font-bold text-base shadow-sm cursor-pointer transition-all duration-200"
                 >
                   <Sparkles size={18} />
                   <span>Sign Up</span>

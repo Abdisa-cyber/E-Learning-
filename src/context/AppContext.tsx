@@ -44,7 +44,9 @@ export type AppPage =
   | 'lesson-player'
   | 'exam-player'
   | 'certificate-verify'
-  | 'principal-console';
+  | 'principal-console'
+  | 'about'
+  | 'contact';
 
 interface AppContextType {
   currentPage: AppPage;
@@ -126,6 +128,10 @@ const pageToPath = (page: AppPage, context: { selectedCourseId: string | null; s
       return context.verificationCode ? `/verify-certificate?code=${encodeURIComponent(context.verificationCode)}` : '/verify-certificate';
     case 'principal-console':
       return '/principal';
+    case 'about':
+      return '/about';
+    case 'contact':
+      return '/contact';
     default:
       return '/';
   }
@@ -146,6 +152,8 @@ const pathToPage = (pathname: string): AppPage => {
   if (pathname.startsWith('/exams/')) return 'exam-player';
   if (pathname === '/verify-certificate' || pathname.startsWith('/verify-certificate') || pathname === '/get-certificate' || pathname.startsWith('/get-certificate') || pathname.startsWith('/verify/')) return 'certificate-verify';
   if (pathname === '/principal' || pathname.startsWith('/principal/')) return 'principal-console';
+  if (pathname === '/about') return 'about';
+  if (pathname === '/contact') return 'contact';
   return 'landing';
 };
 

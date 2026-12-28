@@ -25,10 +25,10 @@ import {
   ClipboardCheck,
   Eye,
 } from 'lucide-react';
-import { Button, StatCard, Badge, Modal, Input, EmptyState, LoadingState, ErrorState, ToastViewport, useToast } from '../components/ui';
+import { Button, StatCard, Badge, Modal, Input, EmptyState, LoadingState, ErrorState, ToastViewport, useToast, Breadcrumb, StaggerRevealGroup, StaggerRevealItem, floatingClass } from '../components/ui';
 
 export const PrincipalConsolePage: React.FC = () => {
-  const { currentUser } = useApp();
+  const { currentUser, setCurrentPage } = useApp();
   const { toast, showToast, dismissToast } = useToast();
   const [overview, setOverview] = useState<any | null>(null);
   const [coursesQueue, setCoursesQueue] = useState<ICourse[]>([]);
@@ -213,35 +213,44 @@ export const PrincipalConsolePage: React.FC = () => {
     'w-full h-10 px-3 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20';
 
   return (
-    <div className="flex flex-col md:flex-row min-h-screen bg-[#F6F5F1] text-slate-900">
+    <div className="flex flex-col md:flex-row min-h-screen bg-canvas text-slate-900 dark:text-slate-100 transition-colors">
       <ToastViewport toast={toast} onDismiss={dismissToast} />
       <Sidebar />
 
       <main className="flex-1 min-w-0 px-4 py-6 sm:px-6 lg:px-8 max-w-[1440px]">
-        {/* Principal Header */}
+        <Breadcrumb
+          className="mb-4"
+          items={[
+            { label: 'Home', onClick: () => setCurrentPage('landing') },
+            { label: 'Institution Admin', onClick: () => setCurrentPage('institution-admin') },
+            { label: 'Principal Governance' },
+          ]}
+        />
+        {/* Animated Navy-Cyan Principal Governance Header */}
         <motion.div
           initial={false}
           animate={{ opacity: 1, y: 0 }}
-          className="rounded-2xl border border-slate-200/90 border-l-4 border-l-indigo-600 ring-1 ring-slate-900/[0.03] bg-white px-6 py-6 sm:px-7 sm:py-7 mb-7 shadow-xs flex flex-wrap justify-between items-center gap-4"
+          className="relative overflow-hidden rounded-3xl border border-sky-400/20 hero-navy-animated text-white px-6 py-6 sm:px-8 sm:py-7 mb-7 shadow-elevated flex flex-wrap justify-between items-center gap-4"
         >
-          <div>
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-grid-pattern-dark opacity-25" />
+          <div className="relative z-10">
             <div className="flex flex-wrap items-center gap-2.5 mb-2">
-              <span className="inline-flex items-center gap-1.5 bg-blue-50 border border-blue-200/80 text-blue-700 px-3 py-1 rounded-full text-xs font-bold tracking-wider uppercase">
-                <GraduationCap size={14} /> Institution Admin &amp; Governance
+              <span className="inline-flex items-center gap-1.5 bg-white/10 border border-sky-300/30 text-sky-100 px-3 py-1 rounded-full text-xs font-bold tracking-wider uppercase backdrop-blur-sm">
+                <GraduationCap size={14} className="text-cyan-300" /> Institution Admin &amp; Governance
               </span>
-              <span className="text-xs text-slate-600 font-semibold">
+              <span className="text-xs text-sky-100/85 font-semibold">
                 {overview?.academicTerm || 'Academic Year 2026/2027'}
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight m-0">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight m-0">
               Academic Governance &amp; Leadership Console
             </h1>
-            <p className="text-slate-600 text-xs sm:text-sm mt-1.5 mb-0">
+            <p className="text-sky-100/85 text-xs sm:text-sm mt-1.5 mb-0">
               Dedicated Institution Admin dashboard for organization branding, user enrollments, course &amp; exam approvals, and academic interventions.
             </p>
           </div>
 
-          <div className="flex gap-2.5">
+          <div className="relative z-10 flex gap-2.5">
             <Button
               variant="primary"
               size="md"
@@ -263,40 +272,52 @@ export const PrincipalConsolePage: React.FC = () => {
           <ErrorState title="Console Error" message={errorMsg} onRetry={loadData} />
         ) : (
           <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
-              <StatCard
-                label="Curriculum Approvals"
-                value={overview?.pendingApprovals ?? coursesQueue.filter((c) => c.approvalStatus !== 'APPROVED').length}
-                subtext="Pending Principal Review"
-                icon={<FileCheck size={20} />}
-                trendText="Quality Gate Active"
-                color="indigo"
-              />
-              <StatCard
-                label="Faculty Instructors"
-                value={overview?.totalTeachers ?? teachers.length}
-                subtext="Supervised Faculty Members"
-                icon={<UserCheck size={20} />}
-                trendText="100% Accredited"
-                color="teal"
-              />
-              <StatCard
-                label="At-Risk Alerts"
-                value={atRiskStudents.length}
-                subtext="Students Needing Guidance"
-                icon={<AlertTriangle size={20} />}
-                trendText="Early Warning Telemetry"
-                color="warning"
-              />
-              <StatCard
-                label="Active Interventions"
-                value={interventions.filter((i) => i.status !== 'RESOLVED').length}
-                subtext="Counseling Cases Open"
-                icon={<ShieldCheck size={20} />}
-                trendText="Academic Safety Net"
-                color="teal"
-              />
-            </div>
+            <StaggerRevealGroup className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6" staggerDelay={0.14}>
+              <StaggerRevealItem direction="left" distance={36} duration={1.25}>
+                <StatCard
+                  className={floatingClass(0)}
+                  label="Curriculum Approvals"
+                  value={overview?.pendingApprovals ?? coursesQueue.filter((c) => c.approvalStatus !== 'APPROVED').length}
+                  subtext="Pending Principal Review"
+                  icon={<FileCheck size={20} />}
+                  trendText="Quality Gate Active"
+                  color="indigo"
+                />
+              </StaggerRevealItem>
+              <StaggerRevealItem direction="right" distance={36} duration={1.25}>
+                <StatCard
+                  className={floatingClass(1)}
+                  label="Faculty Instructors"
+                  value={overview?.totalTeachers ?? teachers.length}
+                  subtext="Supervised Faculty Members"
+                  icon={<UserCheck size={20} />}
+                  trendText="100% Accredited"
+                  color="teal"
+                />
+              </StaggerRevealItem>
+              <StaggerRevealItem direction="left" distance={36} duration={1.25}>
+                <StatCard
+                  className={floatingClass(2)}
+                  label="At-Risk Alerts"
+                  value={atRiskStudents.length}
+                  subtext="Students Needing Guidance"
+                  icon={<AlertTriangle size={20} />}
+                  trendText="Early Warning Telemetry"
+                  color="warning"
+                />
+              </StaggerRevealItem>
+              <StaggerRevealItem direction="right" distance={36} duration={1.25}>
+                <StatCard
+                  className={floatingClass(3)}
+                  label="Active Interventions"
+                  value={interventions.filter((i) => i.status !== 'RESOLVED').length}
+                  subtext="Counseling Cases Open"
+                  icon={<ShieldCheck size={20} />}
+                  trendText="Academic Safety Net"
+                  color="teal"
+                />
+              </StaggerRevealItem>
+            </StaggerRevealGroup>
 
             {/* Navigation Tabs */}
             <div className="flex gap-1 border-b border-slate-200 mb-6 overflow-x-auto whitespace-nowrap">

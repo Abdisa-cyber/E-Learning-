@@ -740,7 +740,7 @@ export const LiveClassroomPage: React.FC = () => {
   const handsRaisedQueue = allDisplayParticipants.filter(p => p.handRaised);
 
   return (
-    <div className="h-screen w-screen bg-[#202124] text-[#E8EAED] flex flex-col overflow-hidden relative font-sans">
+    <div className="h-screen w-screen bg-[#07152E] text-slate-100 flex flex-col overflow-hidden relative font-sans">
       {/* ── Floating Emoji Reactions ── */}
       <AnimatePresence>
         {reactionsList.map((r) => (
@@ -758,20 +758,20 @@ export const LiveClassroomPage: React.FC = () => {
         ))}
       </AnimatePresence>
 
-      {/* ── TOP HEADER (Google Meet Style) ── */}
-      <header className="h-14 bg-[#16181D]/95 backdrop-blur-md border-b border-white/10 px-3 sm:px-5 flex items-center justify-between gap-3 shrink-0 z-20">
+      {/* ── TOP HEADER (EduSphere Navy Classroom Chrome) ── */}
+      <header className="h-14 bg-[#07152E]/95 backdrop-blur-md border-b border-sky-400/20 px-3 sm:px-5 flex items-center justify-between gap-3 shrink-0 z-20">
         {/* Left: Meeting Info */}
         <div className="flex items-center gap-3 min-w-0">
-          <div className="flex items-center gap-1.5 bg-[#EA4335] text-white px-2 py-0.5 rounded text-[11px] font-extrabold tracking-wider shrink-0">
+          <div className="flex items-center gap-1.5 bg-red-600 text-white px-2.5 py-0.5 rounded-md text-[11px] font-extrabold tracking-wider shrink-0 shadow-xs">
             <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
             LIVE
           </div>
 
           <div className="min-w-0">
-            <div className="text-sm sm:text-base font-bold text-[#E8EAED] truncate">
+            <div className="text-sm sm:text-base font-bold text-white truncate">
               {liveSession?.title || 'Live Classroom Session'}
             </div>
-            <div className="text-[11px] text-[#9AA0A6] truncate hidden sm:block">
+            <div className="text-[11px] text-sky-200/80 truncate hidden sm:block">
               {liveSession
                 ? `${liveSession.courseTitle || 'Enrolled Course'}${hostName ? ` • Hosted by ${hostName}` : ''}`
                 : 'Connecting to live session room…'}
@@ -905,8 +905,8 @@ export const LiveClassroomPage: React.FC = () => {
                     key={p.id}
                     onClick={() => setPinnedParticipantId(p.id)}
                     className={cn(
-                      'w-44 h-full bg-[#28292C] rounded-xl flex flex-col items-center justify-center cursor-pointer shrink-0 relative transition-colors',
-                      p.id === pinnedParticipantId ? 'border-2 border-[#8AB4F8]' : 'border border-[#3C4043] hover:border-[#5F6368]'
+                      'w-44 h-full bg-[#102B50]/90 rounded-xl flex flex-col items-center justify-center cursor-pointer shrink-0 relative transition-colors',
+                      p.id === pinnedParticipantId ? 'border-2 border-cyan-300' : 'border border-sky-400/20 hover:border-sky-300/45'
                     )}
                   >
                     <AvatarTile
@@ -941,10 +941,10 @@ export const LiveClassroomPage: React.FC = () => {
                   <div
                     key={p.id}
                     className={cn(
-                      'bg-[#28292C] rounded-2xl relative min-h-[220px] sm:min-h-[250px] flex flex-col items-center justify-center overflow-hidden transition-all',
+                      'bg-[#0D2140] rounded-2xl relative min-h-[220px] sm:min-h-[250px] flex flex-col items-center justify-center overflow-hidden transition-all',
                       p.isSpeaking
-                        ? 'border-2 border-[#81C995] shadow-[0_0_18px_rgba(129,201,149,0.25)]'
-                        : 'border border-[#3C4043] shadow-lg'
+                        ? 'border-2 border-cyan-300 shadow-[0_0_22px_rgba(56,189,248,0.28)]'
+                        : 'border border-sky-400/20 shadow-lg'
                     )}
                   >
                     {/* Video Stream or Avatar */}

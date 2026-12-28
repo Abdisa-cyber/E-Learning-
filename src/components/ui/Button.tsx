@@ -4,22 +4,22 @@ import { Loader2 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
 export const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 font-semibold whitespace-nowrap select-none rounded-xl border transition-all duration-150 outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 active:scale-[0.985] active:translate-y-[0.5px] disabled:opacity-55 disabled:cursor-not-allowed disabled:pointer-events-none',
+  'inline-flex items-center justify-center gap-2 font-semibold whitespace-nowrap select-none rounded-xl border transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-orange-500/70 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 active:scale-[0.985] active:translate-y-[0.5px] disabled:opacity-55 disabled:cursor-not-allowed disabled:pointer-events-none',
   {
     variants: {
       variant: {
         primary:
-          'bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white border-blue-700/90 shadow-[0_1px_2px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.18)] hover:shadow-[0_4px_12px_-2px_rgba(37,99,235,0.32),inset_0_1px_0_rgba(255,255,255,0.18)]',
+          'bg-blue-600 hover:bg-orange-600 active:bg-orange-700 text-white border-blue-700/90 hover:border-orange-500 shadow-[0_1px_2px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.18)] hover:shadow-[0_4px_14px_-2px_rgba(234,88,12,0.38),inset_0_1px_0_rgba(255,255,255,0.18)] dark:bg-blue-600 dark:hover:bg-orange-500 dark:border-blue-500/80 dark:hover:border-orange-400',
         secondary:
-          'bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-800 border-slate-200 hover:border-slate-300 shadow-[0_1px_2px_rgba(15,23,42,0.04)]',
+          'bg-white hover:bg-orange-50 active:bg-orange-100/80 text-slate-800 hover:text-orange-700 border-slate-200 hover:border-orange-400 shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:bg-slate-800/90 dark:hover:bg-orange-500/15 dark:text-slate-100 dark:hover:text-orange-300 dark:border-slate-700 dark:hover:border-orange-400/70',
         teal:
-          'bg-teal-600 hover:bg-teal-700 active:bg-teal-800 text-white border-teal-700/90 shadow-[0_1px_2px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.18)] hover:shadow-[0_4px_12px_-2px_rgba(13,148,136,0.30)]',
+          'bg-teal-600 hover:bg-orange-600 active:bg-orange-700 text-white border-teal-700/90 hover:border-orange-500 shadow-[0_1px_2px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.18)] hover:shadow-[0_4px_14px_-2px_rgba(234,88,12,0.34)]',
         ghost:
-          'bg-transparent hover:bg-slate-100 text-slate-600 hover:text-slate-950 border-transparent',
+          'bg-transparent hover:bg-orange-50/90 text-slate-700 hover:text-orange-600 border-transparent dark:text-slate-200 dark:hover:bg-orange-500/15 dark:hover:text-orange-400',
         danger:
-          'bg-red-600 hover:bg-red-700 active:bg-red-800 text-white border-red-700/90 shadow-[0_1px_2px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.14)]',
+          'bg-red-600 hover:bg-orange-700 active:bg-red-800 text-white border-red-700/90 hover:border-orange-500 shadow-[0_1px_2px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.14)]',
         outline:
-          'bg-transparent hover:bg-slate-50 text-slate-800 border-slate-300 hover:border-slate-400',
+          'bg-transparent hover:bg-orange-50/80 text-slate-800 hover:text-orange-700 border-slate-300 hover:border-orange-400 dark:text-slate-100 dark:border-slate-600 dark:hover:bg-orange-500/15 dark:hover:text-orange-300 dark:hover:border-orange-400/70',
       },
       size: {
         sm: 'min-h-[34px] px-3 py-1.5 text-xs rounded-lg',

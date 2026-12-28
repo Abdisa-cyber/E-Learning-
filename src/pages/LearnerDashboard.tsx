@@ -16,9 +16,11 @@ import {
   ShieldCheck,
   Calendar,
   Lock,
-  Compass
+  Compass,
+  Download,
 } from 'lucide-react';
-import { Button, StatCard, Badge } from '../components/ui';
+import { toast } from 'sonner';
+import { Button, StatCard, Badge, Breadcrumb, ProgressBar, AuroraBackground, Skeleton, ScrollReveal, StaggerRevealGroup, StaggerRevealItem, alternatingDirection, floatingClass } from '../components/ui';
 
 export const LearnerDashboard: React.FC = () => {
   const { currentUser, openCourse, setCurrentPage, openVerification, openLiveClass } = useApp();
@@ -26,7 +28,28 @@ export const LearnerDashboard: React.FC = () => {
   const [liveSessions, setLiveSessions] = useState<ILiveSession[]>([]);
   const [certificates, setCertificates] = useState<ICertificate[]>([]);
   const [recommended, setRecommended] = useState<ICourse[]>([]);
+  const [downloadingCert, setDownloadingCert] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+
+  const handleDownloadCertificate = async (certificateNumber: string) => {
+    setDownloadingCert(certificateNumber);
+    try {
+      const blob = await api.downloadCertificatePdf(certificateNumber);
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${certificateNumber}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+      toast.success('Certificate PDF downloaded.');
+    } catch (err: any) {
+      toast.error(err?.message || 'Unable to download certificate PDF right now.');
+    } finally {
+      setDownloadingCert(null);
+    }
+  };
 
   useEffect(() => {
     if (currentUser?.activeRole === 'INSTRUCTOR') {
@@ -58,37 +81,46 @@ export const LearnerDashboard: React.FC = () => {
     enrollments.find((e) => Boolean(e.course));
 
   return (
-    <div className="flex flex-col md:flex-row min-h-screen bg-[#F6F5F1] text-slate-900">
+    <div className="flex flex-col md:flex-row min-h-screen bg-canvas text-slate-900 dark:text-slate-100 transition-colors">
       {/* Sidebar Navigation */}
       <Sidebar />
 
       {/* Main Content Area */}
       <main className="flex-1 min-w-0 px-4 py-6 sm:px-6 lg:px-8 max-w-[1440px]">
-        {/* Architectural Workspace Header */}
+        <Breadcrumb
+          className="mb-4"
+          items={[
+            { label: 'Home', onClick: () => setCurrentPage('landing') },
+            { label: 'Learner Dashboard' },
+          ]}
+        />
+        {/* Animated Navy-Cyan Learner Workspace Header */}
         <motion.div
           initial={false}
           animate={{ opacity: 1, y: 0 }}
-          className="relative overflow-hidden flex flex-wrap justify-between items-start gap-4 mb-7 p-6 sm:p-7 rounded-2xl border border-slate-200/90 border-l-4 border-l-blue-600 ring-1 ring-slate-900/[0.03] bg-white shadow-xs"
+          className="relative overflow-hidden flex flex-wrap justify-between items-start gap-4 mb-7 p-6 sm:p-8 rounded-3xl border border-sky-400/20 hero-navy-animated text-white shadow-elevated"
         >
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-grid-pattern-dark opacity-25" />
           <div className="relative z-10">
-            <div className="inline-flex items-center gap-2 text-blue-700 bg-blue-50 border border-blue-200/70 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-2.5">
-              <ShieldCheck size={14} />
+            <div className="inline-flex items-center gap-2 text-sky-100 bg-white/10 border border-sky-300/30 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3 backdrop-blur-sm">
+              <ShieldCheck size={14} className="text-cyan-300" />
               <span>Learner Workspace</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight m-0">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight m-0">
               Welcome back, {currentUser?.fullName || 'Scholar'}
             </h1>
-            <p className="text-slate-600 text-sm mt-1.5 max-w-2xl leading-relaxed">
+            <p className="text-sky-100/85 text-sm mt-1.5 max-w-2xl leading-relaxed">
               Track courseware progress, join scheduled live lectures, and review your cryptographically verified certificates.
             </p>
           </div>
 
           <div className="relative z-10 flex flex-wrap gap-2.5">
             <Button
-              variant="secondary"
+              variant="outline"
               size="md"
               onClick={() => setCurrentPage('my-courses')}
               icon={<BookOpen size={15} />}
+              className="bg-white/10 hover:bg-white/20 text-white border-white/25 hover:border-white/40"
             >
               My Enrollments
             </Button>
@@ -97,6 +129,7 @@ export const LearnerDashboard: React.FC = () => {
               size="md"
               onClick={() => openVerification('')}
               icon={<Award size={15} />}
+              className="bg-white text-[#07152E] dark:text-white hover:bg-orange-600 hover:text-white dark:hover:bg-orange-500 border-white dark:border-slate-500/70 shadow-sm"
             >
               Verify Certificate
             </Button>
@@ -104,50 +137,63 @@ export const LearnerDashboard: React.FC = () => {
         </motion.div>
 
         {/* 4 Metric Summary Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
-          <StatCard
-            label="Enrolled Courses"
-            value={enrolledCount}
-            subtext="Active in portfolio"
-            icon={<BookOpen size={20} />}
-            color="indigo"
-          />
-          <StatCard
-            label="In Progress"
-            value={inProgressCount}
-            subtext="Ongoing lessons"
-            icon={<Clock size={20} />}
-            color="primary"
-          />
-          <StatCard
-            label="Completed Curricula"
-            value={completedCount}
-            subtext="Graduated programs"
-            icon={<CheckCircle2 size={20} />}
-            color="teal"
-          />
-          <StatCard
-            label="Verified Credentials"
-            value={certificates.length || completedCount}
-            subtext="SHA-256 stamped certificates"
-            icon={<Award size={20} />}
-            color="purple"
-          />
-        </div>
+        <StaggerRevealGroup className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-8" staggerDelay={0.14}>
+          <StaggerRevealItem direction="left" distance={36} duration={1.25}>
+            <StatCard
+              className={floatingClass(0)}
+              label="Enrolled Courses"
+              value={enrolledCount}
+              subtext="Active in portfolio"
+              icon={<BookOpen size={20} />}
+              color="indigo"
+            />
+          </StaggerRevealItem>
+          <StaggerRevealItem direction="right" distance={36} duration={1.25}>
+            <StatCard
+              className={floatingClass(1)}
+              label="In Progress"
+              value={inProgressCount}
+              subtext="Ongoing lessons"
+              icon={<Clock size={20} />}
+              color="primary"
+            />
+          </StaggerRevealItem>
+          <StaggerRevealItem direction="left" distance={36} duration={1.25}>
+            <StatCard
+              className={floatingClass(2)}
+              label="Completed Curricula"
+              value={completedCount}
+              subtext="Graduated programs"
+              icon={<CheckCircle2 size={20} />}
+              color="teal"
+            />
+          </StaggerRevealItem>
+          <StaggerRevealItem direction="right" distance={36} duration={1.25}>
+            <StatCard
+              className={floatingClass(3)}
+              label="Verified Credentials"
+              value={certificates.length || completedCount}
+              subtext="SHA-256 stamped certificates"
+              icon={<Award size={20} />}
+              color="purple"
+            />
+          </StaggerRevealItem>
+        </StaggerRevealGroup>
 
-        {/* Personalized Up-Next Focus Banner when Learner Has Multiple Courses */}
+        {/* Personalized Up-Next Focus Banner with Animated Aurora Mesh */}
         {!isLoading && enrollments.length > 1 && resumeEnrollment?.course && (
-          <div className="mb-8 rounded-2xl bg-gradient-to-r from-[#0B1120] via-[#101C36] to-[#132A4A] text-white p-5 sm:p-6 border border-slate-800 shadow-elevated flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+          <AuroraBackground variant="dark" className="mb-8 rounded-2xl border border-sky-400/20 shadow-elevated">
+          <div className="text-white p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
             <div className="min-w-0 flex-1">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/30 text-sky-200 text-[10px] font-extrabold uppercase tracking-wider mb-2">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-400/20 border border-sky-300/35 text-sky-100 text-[10px] font-extrabold uppercase tracking-wider mb-2">
                 <Play size={11} />
                 <span>Up Next in Your Curriculum</span>
               </div>
               <h2 className="text-lg sm:text-xl font-extrabold text-white tracking-tight truncate m-0">
                 {resumeEnrollment.course.title}
               </h2>
-              <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-slate-300">
-                <span className="font-semibold text-sky-300">{resumeEnrollment.course.category}</span>
+              <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-slate-200/90">
+                <span className="font-semibold text-sky-200">{resumeEnrollment.course.category}</span>
                 {resumeEnrollment.course.institutionName && (
                   <span>• {resumeEnrollment.course.institutionName}</span>
                 )}
@@ -166,6 +212,7 @@ export const LearnerDashboard: React.FC = () => {
               Resume Curriculum
             </Button>
           </div>
+          </AuroraBackground>
         )}
 
         {/* 2-Column Responsive Workspace Grid */}
@@ -173,7 +220,8 @@ export const LearnerDashboard: React.FC = () => {
           {/* Main Learning Track Column */}
           <div className="flex flex-col gap-7 min-w-0">
             {/* Continue Learning Section */}
-            <section className="bg-white border border-slate-200/85 rounded-2xl p-5 sm:p-6 shadow-soft">
+            <ScrollReveal duration={0.85}>
+            <section className="bg-white dark:bg-slate-900 border border-slate-200/85 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-soft">
               <div className="flex flex-wrap justify-between items-center gap-3 mb-5">
                 <div>
                   <h2 className="text-lg font-extrabold text-slate-950 m-0">
@@ -201,13 +249,13 @@ export const LearnerDashboard: React.FC = () => {
                     <div
                       key={i}
                       data-testid="enrollment-skeleton"
-                      className="border border-slate-200 rounded-xl p-4 flex items-center gap-4 bg-white animate-pulse"
+                      className="border border-slate-200 dark:border-slate-800 rounded-2xl p-4 flex items-center gap-4 bg-white dark:bg-slate-900"
                     >
-                      <div className="w-16 h-16 rounded-xl bg-slate-200 shrink-0" />
+                      <Skeleton className="w-16 h-16 rounded-xl shrink-0" />
                       <div className="flex-1 flex flex-col gap-2">
-                        <div className="w-[30%] h-3.5 bg-slate-200 rounded" />
-                        <div className="w-[60%] h-4 bg-slate-200 rounded" />
-                        <div className="w-[40%] h-3 bg-slate-200 rounded" />
+                        <Skeleton className="w-[30%] h-3.5 rounded-full" />
+                        <Skeleton className="w-[60%] h-4 rounded-md" />
+                        <Skeleton className="w-[40%] h-3 rounded-full" />
                       </div>
                     </div>
                   ))}
@@ -232,16 +280,22 @@ export const LearnerDashboard: React.FC = () => {
                 </div>
               ) : (
                 <div className="flex flex-col gap-4">
-                  {enrollments.map((enr) => {
+                  {enrollments.map((enr, idx) => {
                     const course = enr.course;
                     if (!course) return null;
                     const isCompleted = enr.status === 'COMPLETED' || (enr.progressPercentage || 0) >= 100;
                     const pct = Math.min(100, Math.max(0, enr.progressPercentage || 0));
 
                     return (
-                      <div
+                      <ScrollReveal
                         key={enr.id}
-                        className="border border-slate-200/90 hover:border-blue-300/80 hover:shadow-soft rounded-2xl p-4 flex items-center justify-between gap-4 flex-wrap bg-white transition-all"
+                        direction={alternatingDirection(idx)}
+                        distance={36}
+                        duration={1.25}
+                        delay={Math.min(idx * 0.12, 0.36)}
+                      >
+                      <div
+                        className="border border-slate-200/90 dark:border-slate-800 rounded-2xl p-4 flex items-center justify-between gap-4 flex-wrap bg-white dark:bg-slate-900 card-hover-lift"
                       >
                         <div className="flex items-center gap-3.5 min-w-[220px] flex-1">
                           {course.thumbnailUrl && (
@@ -274,18 +328,13 @@ export const LearnerDashboard: React.FC = () => {
                         {/* Progress Meter & Action */}
                         <div className="flex items-center gap-4 min-w-[200px] justify-end ml-auto">
                           <div className="w-28">
-                            <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
-                              <span>Progress</span>
-                              <span className="tabular-nums font-bold text-slate-700">{pct}%</span>
-                            </div>
-                            <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                              <div
-                                style={{ width: `${pct}%` }}
-                                className={`h-full rounded-full transition-all duration-300 ${
-                                  isCompleted ? 'bg-emerald-600' : 'bg-blue-600'
-                                }`}
-                              />
-                            </div>
+                            <ProgressBar
+                              value={pct}
+                              label="Progress"
+                              showPercentage
+                              tone={isCompleted ? 'success' : 'cyan'}
+                              size="sm"
+                            />
                           </div>
 
                           <Button
@@ -298,11 +347,13 @@ export const LearnerDashboard: React.FC = () => {
                           </Button>
                         </div>
                       </div>
+                      </ScrollReveal>
                     );
                   })}
                 </div>
               )}
             </section>
+            </ScrollReveal>
 
             {/* Upcoming Live Sessions & Lectures */}
             <section className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs">
@@ -440,56 +491,60 @@ export const LearnerDashboard: React.FC = () => {
 
           {/* Right Rail: Credentials & Compliance Dossier */}
           <div className="flex flex-col gap-6 min-w-0">
-            {/* Verifiable Credentials Dossier */}
-            <div className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs">
+            {/* My Certificates Dossier */}
+            <div id="my-certificates" className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xs scroll-mt-24">
               <div className="flex items-center gap-2 mb-3">
-                <Award size={18} className="text-blue-700" />
-                <h3 className="text-base font-extrabold text-slate-950 m-0">
-                  Earned Credentials
+                <Award size={18} className="text-orange-600 dark:text-orange-400" />
+                <h3 className="text-base font-extrabold text-slate-950 dark:text-white m-0">
+                  My Certificates
                 </h3>
               </div>
-              <p className="text-xs sm:text-sm text-slate-500 leading-relaxed mb-4">
-                Official certificates granted upon passing proctored assessments, cryptographically verifiable via SHA-256 hash.
+              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed mb-4">
+                Certificates are automatically generated when you pass an eligible final exam. Each certificate is officially issued by the course&apos;s institution, with a unique recordkeeping identifier maintained automatically.
               </p>
 
               {certificates.length === 0 ? (
-                <div className="py-6 px-4 text-center bg-slate-50 rounded-xl text-xs sm:text-sm text-slate-500 border border-dashed border-slate-300">
-                  Complete all modules and achieve a passing score in the final assessment to earn your official certificate.
+                <div className="py-6 px-4 text-center bg-slate-50 dark:bg-slate-800/50 rounded-xl text-xs sm:text-sm text-slate-500 dark:text-slate-400 border border-dashed border-slate-300 dark:border-slate-700">
+                  Complete all required course activities and pass the final certificate examination to receive your automatic PDF certificate here.
                 </div>
               ) : (
                 <div className="flex flex-col gap-3">
                   {certificates.map((cert) => (
                     <div
                       key={cert.id}
-                      className="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-3"
+                      className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-3"
                     >
                       <div className="flex justify-between items-start gap-2 mb-1">
-                        <div className="font-bold text-sm text-slate-950">
+                        <div className="font-bold text-sm text-slate-950 dark:text-white">
                           {cert.courseTitle}
                         </div>
                         <Badge variant="verified" size="sm">
                           Score: {cert.gradePercentage}%
                         </Badge>
                       </div>
-                      <div className="text-xs text-slate-500 mb-2.5">
-                        Code: <code className="font-mono text-slate-700">{cert.certificateNumber}</code>
+                      <div className="text-xs text-slate-500 dark:text-slate-400 mb-1">
+                        Issued by <span className="font-semibold text-slate-700 dark:text-slate-200">{cert.institutionName || 'EduSphere Partner Institution'}</span>
                       </div>
-                      <div className="flex gap-2 items-center">
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400 mb-2.5">
+                        Record ID: <code className="font-mono text-slate-700 dark:text-slate-300">{cert.certificateNumber}</code>
+                      </div>
+                      <div className="flex flex-wrap gap-2 items-center">
                         <button
                           type="button"
                           onClick={() => openVerification(cert.certificateNumber)}
-                          className="bg-blue-700 hover:bg-blue-800 border-0 rounded-lg text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 transition-colors"
+                          className="bg-blue-700 hover:bg-orange-600 border-0 rounded-lg text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 transition-colors duration-200"
                         >
                           <Award size={13} />
-                          <span>Get Certificate</span>
+                          <span>View Certificate</span>
                         </button>
                         <button
                           type="button"
-                          onClick={() => openVerification(cert.certificateNumber)}
-                          className="bg-white hover:bg-slate-100 border border-slate-200 rounded-lg text-slate-600 text-xs font-semibold cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 transition-colors"
+                          disabled={downloadingCert === cert.certificateNumber}
+                          onClick={() => void handleDownloadCertificate(cert.certificateNumber)}
+                          className="bg-white dark:bg-slate-900 hover:bg-orange-50 dark:hover:bg-orange-500/15 border border-slate-200 dark:border-slate-700 hover:border-orange-400/70 rounded-lg text-slate-700 dark:text-slate-200 hover:text-orange-600 dark:hover:text-orange-400 text-xs font-semibold cursor-pointer inline-flex items-center gap-1 px-2.5 py-1.5 transition-colors duration-200 disabled:opacity-60"
                         >
-                          <ShieldCheck size={12} />
-                          <span>Verify</span>
+                          <Download size={12} />
+                          <span>{downloadingCert === cert.certificateNumber ? 'Downloading…' : 'Download PDF'}</span>
                         </button>
                       </div>
                     </div>
@@ -513,18 +568,17 @@ export const LearnerDashboard: React.FC = () => {
               </ul>
             </div>
 
-            {/* Quick Verification Lookup */}
-            <div className="relative overflow-hidden bg-mesh-dark text-white rounded-2xl p-6 shadow-elevated border border-slate-800/80">
-              <div aria-hidden="true" className="absolute inset-0 bg-grid-pattern-dark opacity-40 pointer-events-none" />
-              <div className="relative z-10">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-[10px] font-bold uppercase tracking-wider text-blue-300 mb-2.5">
+            {/* Quick Verification Lookup with Subtle Aurora */}
+            <AuroraBackground variant="dark" className="text-white rounded-2xl p-6 shadow-elevated border border-sky-400/20">
+              <div>
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-[10px] font-bold uppercase tracking-wider text-sky-200 mb-2.5">
                   <ShieldCheck size={12} />
                   <span>SHA-256 Registry</span>
                 </div>
                 <h4 className="text-base font-extrabold text-white mb-1.5">
                   Certificate Verification Portal
                 </h4>
-                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4">
+                <p className="text-xs sm:text-sm text-slate-200/90 leading-relaxed mb-4">
                   Retrieve, download, or verify credentials issued to colleagues or students by entering the code.
                 </p>
                 <Button
@@ -536,7 +590,7 @@ export const LearnerDashboard: React.FC = () => {
                   Get &amp; Verify Certificate
                 </Button>
               </div>
-            </div>
+            </AuroraBackground>
           </div>
         </div>
       </main>

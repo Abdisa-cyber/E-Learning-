@@ -21,7 +21,7 @@ import {
   Lock,
   Loader2
 } from 'lucide-react';
-import { Button, Badge, ToastViewport, useToast, ErrorState } from '../components/ui';
+import { Button, Badge, ToastViewport, useToast, ErrorState, AuroraBackground, TextReveal, ScrollReveal } from '../components/ui';
 
 export const CourseDetailPage: React.FC = () => {
   const { courseId: routeCourseId } = useParams<{ courseId?: string }>();
@@ -141,7 +141,7 @@ export const CourseDetailPage: React.FC = () => {
     return (
       <>
         <ToastViewport toast={toast} onDismiss={dismissToast} />
-        <div className="min-h-[70vh] flex flex-col items-center justify-center gap-4 p-10 bg-slate-50">
+        <div className="min-h-[70vh] flex flex-col items-center justify-center gap-4 p-10 bg-slate-50 dark:bg-canvas">
           {loadError ? (
             <div className="max-w-[520px] w-full">
               <ErrorState
@@ -275,10 +275,14 @@ export const CourseDetailPage: React.FC = () => {
   return (
     <>
       <ToastViewport toast={toast} onDismiss={dismissToast} />
-      <div className="bg-[#F7F6F2] min-h-screen pb-20 text-slate-900">
-        {/* Elevated Obsidian-Navy Academic Course Hero */}
-        <section className="relative overflow-hidden bg-mesh-dark text-white border-b border-slate-800/90 py-10 sm:py-14 px-4 sm:px-6">
-          <div aria-hidden="true" className="absolute inset-0 bg-grid-pattern-dark opacity-45 pointer-events-none" />
+      <div className="bg-canvas min-h-screen pb-20 text-slate-900 dark:text-slate-100 transition-colors">
+        {/* Elevated Animated Navy-Cyan Academic Course Hero */}
+        <section className="relative overflow-hidden hero-navy-animated text-white border-b border-sky-400/20 py-12 sm:py-16 px-4 sm:px-6">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+            <div className="absolute -top-[30%] -left-[10%] h-[70%] w-[50%] rounded-full bg-blue-500/22 blur-[96px] animate-aurora-1 motion-reduce:animate-none" />
+            <div className="absolute -bottom-[28%] right-[4%] h-[68%] w-[46%] rounded-full bg-cyan-400/22 blur-[96px] animate-aurora-2 motion-reduce:animate-none" />
+            <div className="absolute inset-0 bg-grid-pattern-dark opacity-30" />
+          </div>
           <div className="relative z-10 max-w-[1240px] mx-auto">
             {/* Back Navigation Breadcrumb */}
             <button
@@ -307,9 +311,14 @@ export const CourseDetailPage: React.FC = () => {
               </div>
 
               {/* Title & Tagline */}
-              <h1 className="text-2xl sm:text-4xl lg:text-[2.6rem] font-extrabold text-white leading-[1.12] tracking-tight mb-3.5">
-                {course.title}
-              </h1>
+              <TextReveal
+                as="h1"
+                immediate
+                text={course.title}
+                stagger={0.055}
+                duration={0.95}
+                className="text-2xl sm:text-4xl lg:text-[2.6rem] font-extrabold text-white leading-[1.12] tracking-tight mb-3.5"
+              />
 
               <p className="text-sm sm:text-base text-slate-300 leading-relaxed mb-6 max-w-3xl">
                 {course.tagline}

@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { useApp } from '../context/AppContext';
 import { UserRole } from '../types';
+import { getRoleDashboardPage, getRoleLabel, roleMatchesAllowed } from '../lib/roles';
 import { ShieldAlert, Lock, ArrowLeft, LogIn, UserPlus } from 'lucide-react';
 import { Button } from './ui';
 
@@ -20,12 +21,14 @@ export const RoleGuard: React.FC<RoleGuardProps> = ({
 }) => {
   const { currentUser, setCurrentPage, switchUserRole } = useApp();
 
-  // If user is authenticated and has an allowed activeRole, grant access
-  if (currentUser && allowedRoles.includes(currentUser.activeRole)) {
+  // If user is authenticated and has an allowed activeRole (or canonical marketplace alias), grant access
+  if (currentUser && roleMatchesAllowed(currentUser.activeRole, allowedRoles)) {
     return <>{children}</>;
   }
 
   const roleLabels: Record<string, string> = {
+    ADMIN: getRoleLabel('ADMIN'),
+    LEARNER: getRoleLabel('LEARNER'),
     STUDENT: 'Student / Learner',
     INDEPENDENT_LEARNER: 'Self-Paced Learner',
     INSTRUCTOR: 'Faculty Instructor',
@@ -42,7 +45,7 @@ export const RoleGuard: React.FC<RoleGuardProps> = ({
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.25 }}
-          className="relative z-10 max-w-[540px] w-full bg-white/95 backdrop-blur-md rounded-3xl border border-slate-200/90 shadow-elevated px-6 py-10 sm:px-9 sm:py-11 text-center"
+          className="relative z-10 max-w-[540px] w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-elevated px-6 py-10 sm:px-9 sm:py-11 text-center"
         >
           <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-50 text-blue-700 border border-blue-200/70 ring-8 ring-blue-50/50 flex items-center justify-center mx-auto mb-5 shadow-xs">
             <Lock size={26} />
@@ -90,8 +93,8 @@ export const RoleGuard: React.FC<RoleGuardProps> = ({
   }
 
   // Case 2: Authenticated with Insufficient Role -> Access Denied Wall
-  const hasAlternativeAuthorizedRole = currentUser.authorizedRoles?.some((r) => allowedRoles.includes(r));
-  const availableRole = currentUser.authorizedRoles?.find((r) => allowedRoles.includes(r));
+  const availableRole = (currentUser.authorizedRoles || []).find((r) => roleMatchesAllowed(r, allowedRoles));
+  const hasAlternativeAuthorizedRole = Boolean(availableRole);
 
   return (
     <div className="min-h-[82vh] flex items-center justify-center px-5 py-12 bg-mesh-hero relative overflow-hidden">
@@ -141,13 +144,7 @@ export const RoleGuard: React.FC<RoleGuardProps> = ({
             variant="secondary"
             size="md"
             onClick={() => {
-              if (currentUser.activeRole === 'PLATFORM_ADMIN' || currentUser.activeRole === 'INSTITUTION_ADMIN') {
-                setCurrentPage('admin-dashboard');
-              } else if (currentUser.activeRole === 'INSTRUCTOR') {
-                setCurrentPage('teacher-studio');
-              } else {
-                setCurrentPage('learner-dashboard');
-              }
+              setCurrentPage(getRoleDashboardPage(currentUser.activeRole));
             }}
             className="px-5 py-2.5 text-sm font-semibold"
             leftIcon={<ArrowLeft size={15} />}

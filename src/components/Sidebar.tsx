@@ -1,6 +1,7 @@
 import React from 'react';
 import { useApp } from '../context/AppContext';
 import { Logo } from './Logo';
+import { ThemeToggle } from './ThemeToggle';
 import { cn } from '../lib/utils';
 import {
   LayoutDashboard,
@@ -20,7 +21,7 @@ import {
 import { openCommandPalette } from './CommandPalette';
 
 export const Sidebar: React.FC = () => {
-  const { currentPage, setCurrentPage, currentUser, logoutUser, sidebarOpen, setSidebarOpen, openVerification, activeTenant } = useApp();
+  const { currentPage, setCurrentPage, currentUser, logoutUser, sidebarOpen, setSidebarOpen, openVerification, activeTenant, isRTL } = useApp();
   const role = currentUser?.activeRole || 'STUDENT';
 
   const isTeacher = role === 'INSTRUCTOR';
@@ -36,12 +37,10 @@ export const Sidebar: React.FC = () => {
 
   const navItemClass = (isActive: boolean) =>
     cn(
-      'flex items-center justify-between w-full px-3.5 py-2.5 rounded-xl text-sm transition-all duration-150 mb-1 text-left outline-none border-l-[3px] cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-400',
+      'flex items-center justify-between w-full px-3.5 py-2.5 rounded-xl text-sm transition-all duration-200 mb-1 text-left outline-none border-l-[3px] cursor-pointer focus-visible:ring-2 focus-visible:ring-orange-400',
       isActive
-        ? isInstitutionAdmin
-          ? 'bg-teal-500/15 text-white font-semibold border-teal-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
-          : 'bg-blue-500/15 text-white font-semibold border-blue-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
-        : 'bg-transparent text-slate-400 font-medium border-transparent hover:bg-white/[0.05] hover:text-slate-100'
+        ? 'bg-orange-500/18 text-white font-semibold border-orange-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'
+        : 'bg-transparent text-slate-300 font-medium border-transparent hover:bg-orange-500/12 hover:text-orange-300 hover:border-orange-400/50'
     );
 
   const sectionLabelClass =
@@ -60,8 +59,13 @@ export const Sidebar: React.FC = () => {
 
       <aside
         className={cn(
-          'w-[268px] shrink-0 bg-[#0B1120] text-white border-r border-slate-800/90 flex flex-col justify-between p-5 z-50 fixed inset-y-0 left-0 md:sticky md:top-0 md:h-screen overflow-y-auto transition-transform duration-200 ease-out',
-          sidebarOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full md:translate-x-0'
+          'w-[268px] shrink-0 bg-gradient-to-b from-[#07152E] via-[#0B1D3B] to-[#0E274A] text-white border-r border-slate-800/80 flex flex-col justify-between p-5 z-50 fixed inset-y-0 md:sticky md:top-0 md:h-screen overflow-y-auto transition-transform duration-200 ease-out',
+          isRTL ? 'right-0 border-r-0 border-l' : 'left-0',
+          sidebarOpen
+            ? 'translate-x-0 shadow-2xl'
+            : isRTL
+              ? 'translate-x-full md:translate-x-0'
+              : '-translate-x-full md:translate-x-0'
         )}
       >
         <div>
@@ -119,7 +123,7 @@ export const Sidebar: React.FC = () => {
             <button
               type="button"
               onClick={() => handleNav(openCommandPalette)}
-              className="flex items-center justify-between w-full px-3 py-2 mb-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs text-slate-300 hover:text-white transition-colors cursor-pointer"
+              className="flex items-center justify-between w-full px-3 py-2 mb-3 rounded-xl bg-white/[0.05] hover:bg-orange-500/15 border border-white/10 hover:border-orange-400/50 text-xs text-slate-200 hover:text-orange-300 transition-all duration-200 cursor-pointer"
             >
               <span className="inline-flex items-center gap-2 font-medium">
                 <Search size={13} className="text-slate-400" />
@@ -318,49 +322,47 @@ export const Sidebar: React.FC = () => {
             )}
 
             {/* Credentials & Certificate Section */}
-            <div className={sectionLabelClass}>Credentials & Verification</div>
+            <div className={sectionLabelClass}>Credentials &amp; Verification</div>
+
+            {!isSuperAdmin && !isInstitutionAdmin && !isTeacher && (
+              <button
+                type="button"
+                onClick={() =>
+                  handleNav(() => {
+                    setCurrentPage('learner-dashboard');
+                    window.setTimeout(() => {
+                      document.getElementById('my-certificates')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }, 120);
+                  })
+                }
+                className={cn(
+                  'flex items-center justify-between w-full px-3.5 py-2.5 rounded-xl text-sm transition-all duration-200 mb-1 text-left cursor-pointer border',
+                  'bg-orange-500/12 border-orange-400/30 text-orange-200 hover:bg-orange-500/20 hover:text-white'
+                )}
+              >
+                <div className="flex items-center gap-3">
+                  <Award size={18} className="text-orange-400" />
+                  <span className="font-bold">My Certificates</span>
+                </div>
+              </button>
+            )}
 
             <button
               type="button"
               onClick={() => handleNav(() => openVerification(''))}
-              className={cn(
-                'flex items-center justify-between w-full px-3.5 py-2.5 rounded-xl text-sm transition-all duration-150 mb-1 text-left cursor-pointer border',
-                currentPage === 'certificate-verify'
-                  ? 'bg-blue-600 text-white border-blue-500 shadow-md shadow-blue-600/30'
-                  : 'bg-teal-500/10 border-teal-500/25 text-teal-300 hover:bg-teal-500/20 hover:text-teal-200'
-              )}
-            >
-              <div className="flex items-center gap-3">
-                <Award size={18} className={currentPage === 'certificate-verify' ? 'text-white' : 'text-teal-400'} />
-                <span className="font-bold">Get Certificate</span>
-              </div>
-              <span
-                className={cn(
-                  'text-[10px] font-extrabold px-1.5 py-0.5 rounded uppercase',
-                  currentPage === 'certificate-verify'
-                    ? 'bg-white/20 text-white'
-                    : 'bg-teal-500/20 text-teal-200'
-                )}
-              >
-                Official
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleNav(() => setCurrentPage('certificate-verify'))}
-              className={navItemClass(false)}
+              className={navItemClass(currentPage === 'certificate-verify')}
             >
               <div className="flex items-center gap-3">
                 <ShieldCheck size={18} className="text-slate-400" />
-                <span>Verify Certificates</span>
+                <span>Verify Certificate</span>
               </div>
             </button>
           </div>
         </div>
 
         {/* Bottom Profile / Account Panel */}
-        <div className="pt-4 border-t border-white/10 mt-6">
+        <div className="pt-4 border-t border-white/10 mt-6 space-y-2.5">
+          <ThemeToggle variant="sidebar" />
           {currentUser ? (
             <div className="bg-white/[0.04] border border-white/10 rounded-2xl p-3 mb-2.5 backdrop-blur-md">
               <div className="flex items-center gap-2.5">

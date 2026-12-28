@@ -3,6 +3,7 @@ import { Route, Routes, useLocation } from 'react-router-dom';
 import { Toaster } from 'sonner';
 import { Loader2, Compass } from 'lucide-react';
 import { useApp } from './context/AppContext';
+import { useTheme } from './context/ThemeContext';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { RoleGuard } from './components/RoleGuard';
@@ -26,6 +27,9 @@ const LessonPlayerPage = React.lazy(() => import('./pages/LessonPlayerPage').the
 const AssessmentExamPlayer = React.lazy(() => import('./pages/AssessmentExamPlayer').then(module => ({ default: module.AssessmentExamPlayer })));
 const CertificateVerifyPage = React.lazy(() => import('./pages/CertificateVerifyPage').then(module => ({ default: module.CertificateVerifyPage })));
 const PrincipalConsolePage = React.lazy(() => import('./pages/PrincipalConsolePage').then(module => ({ default: module.PrincipalConsolePage })));
+const AboutPage = React.lazy(() => import('./pages/AboutPage').then(module => ({ default: module.AboutPage })));
+const ContactPage = React.lazy(() => import('./pages/ContactPage').then(module => ({ default: module.ContactPage })));
+const BecomeInstructorPage = React.lazy(() => import('./pages/BecomeInstructorPage').then(module => ({ default: module.BecomeInstructorPage })));
 
 const NotFoundPage: React.FC = () => {
   const { setCurrentPage } = useApp();
@@ -55,6 +59,7 @@ const NotFoundPage: React.FC = () => {
 
 export const App: React.FC = () => {
   const location = useLocation();
+  const { resolvedTheme } = useTheme();
 
   const isDistractionFree =
     location.pathname === '/live-classroom' ||
@@ -64,18 +69,24 @@ export const App: React.FC = () => {
   const isAuthPage = location.pathname === '/login' || location.pathname === '/register';
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F6F2] text-slate-900 antialiased">
+    <div className="min-h-screen flex flex-col bg-canvas text-foreground antialiased transition-colors duration-200">
       <ScrollToTop />
       <CommandPalette />
-      <Toaster richColors position="top-right" closeButton toastOptions={{ className: 'font-sans' }} />
+      <Toaster
+        theme={resolvedTheme}
+        richColors
+        position="top-right"
+        closeButton
+        toastOptions={{ className: 'font-sans' }}
+      />
       {!isDistractionFree && !isAuthPage && <Header />}
 
       <div id="main-content" tabIndex={-1} className="flex-1 flex flex-col outline-none">
         <ErrorBoundary>
           <React.Suspense
             fallback={
-              <div className="min-h-[80vh] flex flex-col items-center justify-center gap-3 py-24 px-5 text-sm font-semibold text-slate-500">
-                <Loader2 className="w-7 h-7 animate-spin text-blue-600" />
+              <div className="min-h-[80vh] flex flex-col items-center justify-center gap-3 py-24 px-5 text-sm font-semibold text-slate-500 dark:text-slate-400">
+                <Loader2 className="w-7 h-7 animate-spin text-blue-600 dark:text-sky-400" />
                 <span>Loading EduSphere…</span>
               </div>
             }
@@ -199,6 +210,9 @@ export const App: React.FC = () => {
               <Route path="/verify/:code" element={<CertificateVerifyPage />} />
               <Route path="/verify-certificate" element={<CertificateVerifyPage />} />
               <Route path="/get-certificate" element={<CertificateVerifyPage />} />
+              <Route path="/about" element={<AboutPage />} />
+              <Route path="/contact" element={<ContactPage />} />
+              <Route path="/become-instructor" element={<BecomeInstructorPage />} />
 
               <Route path="*" element={<NotFoundPage />} />
             </Routes>

@@ -21,6 +21,7 @@ vi.mock('framer-motion', () => ({
     }
   ),
   AnimatePresence: ({ children }: any) => <>{children}</>,
+  useReducedMotion: () => false,
 }));
 
 const mockState = vi.hoisted(() => ({

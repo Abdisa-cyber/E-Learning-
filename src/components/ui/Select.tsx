@@ -46,7 +46,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(({
       {label && (
         <label
           htmlFor={selectId}
-          className="text-[11px] font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1 select-none"
+          className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-1 select-none"
         >
           {label}
           {required && <span className="text-red-500 font-bold" aria-hidden="true">*</span>}
@@ -62,12 +62,12 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(({
           aria-invalid={!!error}
           aria-describedby={error ? errorId : helperText ? helperId : undefined}
           className={cn(
-            'w-full bg-white text-slate-900 border appearance-none cursor-pointer transition-all duration-200 outline-none shadow-xs',
+            'w-full bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border appearance-none cursor-pointer transition-all duration-200 outline-none shadow-xs',
             sizeStyles,
             error
               ? 'border-red-400 focus:border-red-500 focus:ring-4 focus:ring-red-500/10'
-              : 'border-slate-200 hover:border-slate-300 focus:border-blue-600 focus:ring-4 focus:ring-blue-500/10',
-            disabled && 'bg-slate-100 text-slate-500 border-slate-200 cursor-not-allowed opacity-75',
+              : 'border-slate-200 dark:border-slate-700 hover:border-orange-400/70 dark:hover:border-orange-400/60 focus:border-orange-500 dark:focus:border-orange-400 focus:ring-4 focus:ring-orange-500/15',
+            disabled && 'bg-slate-100 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-800 cursor-not-allowed opacity-75',
             className
           )}
           {...props}
@@ -101,7 +101,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(({
       )}
 
       {!error && helperText && (
-        <p id={helperId} className="text-xs text-slate-500 mt-0.5">
+        <p id={helperId} className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
           {helperText}
         </p>
       )}
